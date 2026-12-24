@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Expense Log" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Expense Tracker — SharePoint & Power BI</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    /* Hide scrollbars on horizontal chip rows */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Safe area padding for iOS home indicator */
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem); }
+    .bottom-nav-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    /* Smooth chip press */
+    .chip-btn { transition: all 0.12s ease; }
+    .chip-btn:active { transform: scale(0.96); }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen antialiased">
+
+  <!-- Centered Mobile App Shell (460px on desktop, full-bleed on mobile) -->
+  <div class="max-w-[460px] mx-auto min-h-screen bg-slate-50 shadow-xl sm:border-x sm:border-slate-200 flex flex-col relative">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">₹</div>
+        <div>
+          <h1 class="text-sm font-bold text-slate-900 leading-tight" id="headerTitle">Add Expense</h1>
+          <p class="text-[11px] text-slate-500 leading-tight" id="headerSubtitle">Next S No: #<span id="headerSno">1531</span></p>
+        </div>
+      </div>
+      <div id="syncIndicator" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
+        <span class="w-2 h-2 rounded-full bg-slate-400" id="syncDot"></span>
+        <span id="syncText">Local Only</span>
+      </div>
+    </header>
+
+    <!-- Edit Mode Banner (Hidden by default) -->
+    <div id="editBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 flex items-center justify-between">
+      <div class="text-xs font-semibold text-amber-800">
+        Editing Entry #<span id="editBannerSno"></span>
+      </div>
+      <button type="button" onclick="cancelEdit()" class="text-xs font-semibold text-amber-700 underline px-2 py-0.5 rounded hover:bg-amber-100">
+        Cancel
+      </button>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 overflow-y-auto pb-safe">
+
+      <!-- ==================== TAB 1: ADD EXPENSE ==================== -->
+      <section id="tab-add" class="p-3.5 space-y-3.5">
+
+        <!-- 1. TOP AMOUNT & MY SHARE CARD -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <!-- Total Amount -->
+            <div>
+              <label for="inputAmount" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Total Amount</label>
+              <div class="relative flex items-center">
+                <span class="absolute left-3 text-xl font-bold text-slate-400">₹</span>
+                <input
+                  type="number"
+                  id="inputAmount"
+                  inputmode="decimal"
+                  step="any"
+                  placeholder="0"
+                  oninput="handleAmountInput()"
+                  class="w-full pl-8 pr-2 py-2.5 text-2xl font-extrabold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+                />
+              </div>
+            </div>
+
+            <!-- My Share -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="inputMyShare" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">My Share</label>
+                <span id="myShareStatusBadge" class="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">Auto</span>
+              </div>
+              <div class="relative flex items-center">
+                <span class="absolute left-3 text-xl font-bold text-slate-400">₹</span>
+                <input
+                  type="number"
+                  id="inputMyShare"
+                  inputmode="decimal"
+                  step="any"
+                  placeholder="0"
+                  oninput="handleMyShareManualInput()"
+                  class="w-full pl-8 pr-2 py-2.5 text-2xl font-extrabold text-emerald-700 bg-emerald-50/40 border border-emerald-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- One-tap Split Chips -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5" id="splitChipsContainer">
+            <button type="button" data-split="full" onclick="applySplit('full')" class="chip-btn split-chip px-3 py-1.5 rounded-lg text-xs font-semibold border bg-emerald-600 text-white border-emerald-600 shrink-0">Full</button>
+            <button type="button" data-split="2" onclick="applySplit('2')" class="chip-btn split-chip px-3 py-1.5 rounded-lg text-xs font-semibold border bg-slate-50 text-slate-700 border-slate-200 shrink-0">÷2</button>
+            <button type="button" data-split="3" onclick="applySplit('3')" class="chip-btn split-chip px-3 py-1.5 rounded-lg text-xs font-semibold border bg-slate-50 text-slate-700 border-slate-200 shrink-0">÷3</button>
+            <button type="button" data-split="4" onclick="applySplit('4')" class="chip-btn split-chip px-3 py-1.5 rounded-lg text-xs font-semibold border bg-slate-50 text-slate-700 border-slate-200 shrink-0">÷4</button>
+            <button type="button" data-split="0" onclick="applySplit('0')" class="chip-btn split-chip px-3 py-1.5 rounded-lg text-xs font-semibold border bg-slate-50 text-slate-700 border-slate-200 shrink-0">₹0</button>
+            <button type="button" data-split="pending" onclick="applySplit('pending')" class="chip-btn split-chip px-3 py-1.5 rounded-lg text-xs font-semibold border bg-slate-50 text-amber-700 border-amber-200 shrink-0">Pending</button>
+          </div>
+        </div>
+
+        <!-- 2. REASON & AUTO-CATEGORY -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Reason & Category</label>
+            <span id="selectedCategoryPill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Food</span>
+          </div>
+
+          <!-- Quick Reason Chips -->
+          <div class="flex flex-wrap gap-1.5" id="reasonChipsContainer"></div>
+
+          <!-- Custom Reason Input -->
+          <input
+            type="text"
+            id="inputReason"
+            placeholder="Custom reason (e.g. Coffee, Haircut)..."
+            oninput="handleCustomReasonInput()"
+            class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+          />
+
+          <!-- Editable Category Chips -->
+          <div class="pt-1 border-t border-slate-100">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Category</div>
+            <div class="flex flex-wrap gap-1.5" id="categoryChipsContainer"></div>
+          </div>
+        </div>
+
+        <!-- 3. PAID BY -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Paid By</label>
+          <div class="flex flex-wrap gap-1.5" id="paidByChipsContainer"></div>
+          <input
+            type="text"
+            id="inputPaidByCustom"
+            placeholder="Or type friend's name..."
+            oninput="handleCustomPaidByInput()"
+            class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+          />
+        </div>
+
+        <!-- 4. BANK / PAYMENT METHOD -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Bank / Payment Method</label>
+            <span id="bankHint" class="text-[10px] text-slate-400"></span>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="bankChipsContainer"></div>
+        </div>
+
+        <!-- 5. COMMENTS (MERCHANT) & ADDITIONAL NOTES -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Comments (Merchant / App)</label>
+          <div class="flex flex-wrap gap-1.5" id="merchantChipsContainer"></div>
+          <div class="grid grid-cols-1 gap-2 pt-1">
+            <input
+              type="text"
+              id="inputComments"
+              placeholder="Merchant / App / Short comment (e.g. Swiggy, Uber)"
+              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+            />
+            <input
+              type="text"
+              id="inputAdditionalNotes"
+              placeholder="Additional Notes (e.g. Greens & More, Blr to Hyd)"
+              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+            />
+          </div>
+        </div>
+
+        <!-- 6. DATE & TIME -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Date & Time</label>
+            <button type="button" onclick="resetDateTimeToNow()" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg hover:bg-emerald-100">
+              Reset to Now
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input type="date" id="inputDate" oninput="updateDateTimePreview()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="time" id="inputTime" oninput="updateDateTimePreview()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Excel Format</span>
+            <span id="dateTimePreviewPill" class="text-xs font-semibold text-slate-700 font-mono">--</span>
+          </div>
+        </div>
+
+        <!-- 7. FLAGS, CARD TAG & SMART EMI BUNDLE -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
+          <!-- Compact Toggle Pills -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- Self Flag -->
+            <button type="button" onclick="toggleSelfFlagManual()" id="btnSelfFlag" class="chip-btn flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left">
+              <div>
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Self Flag</div>
+                <div class="text-xs font-bold text-slate-800" id="selfFlagLabel">0 (Solo)</div>
+              </div>
+              <span id="selfFlagAutoBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Auto</span>
+            </button>
+
+            <!-- Splitwise Flag -->
+            <button type="button" onclick="toggleSplitwise()" id="btnSplitwise" class="chip-btn flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left">
+              <div>
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Splitwise</div>
+                <div class="text-xs font-bold text-slate-800" id="splitwiseLabel">Off (Blank)</div>
+              </div>
+              <span id="splitwiseDot" class="w-3 h-3 rounded-full bg-slate-300"></span>
+            </button>
+          </div>
+
+          <!-- Local Review Status (Mobile Triage) -->
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Local Review Status (Mobile Triage)</div>
+            <div class="grid grid-cols-3 gap-1.5" id="reviewStatusContainer">
+              <button type="button" data-review="Confirmed" onclick="setReviewStatus('Confirmed')" class="chip-btn review-chip py-1.5 rounded-lg text-xs font-semibold border bg-emerald-600 text-white border-emerald-600">Confirmed</button>
+              <button type="button" data-review="Pending Split" onclick="setReviewStatus('Pending Split')" class="chip-btn review-chip py-1.5 rounded-lg text-xs font-semibold border bg-slate-50 text-slate-600 border-slate-200">Pending Split</button>
+              <button type="button" data-review="Verify Amt" onclick="setReviewStatus('Verify Amt')" class="chip-btn review-chip py-1.5 rounded-lg text-xs font-semibold border bg-slate-50 text-slate-600 border-slate-200">Verify Amt</button>
+            </div>
+          </div>
+
+          <!-- Type of Card Chips -->
+          <div class="pt-1 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Type of Card / Tag</span>
+              <span id="sapphiroHint" class="hidden text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">Sapphiro: Pick Amex 6001 / Mastercard</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="cardTypeChipsContainer"></div>
+          </div>
+
+          <!-- Smart EMI Bundle Helper (Visible when EMI is selected) -->
+          <div id="emiBundleBox" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-2.5">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="chkEmiBundle" onchange="toggleEmiBundleInputs()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+              <span class="text-xs font-bold text-indigo-900">Auto-add Interest & 18% GST rows?</span>
+            </label>
+            <div id="emiBundleInputs" class="hidden space-y-2 pt-1">
+              <div class="flex items-center gap-2">
+                <div class="flex-1">
+                  <label class="block text-[10px] font-semibold uppercase text-indigo-700 mb-0.5">Interest Amount (₹)</label>
+                  <input type="number" id="inputEmiInterest" inputmode="decimal" step="any" placeholder="e.g. 159" oninput="updateEmiPreview()" class="w-full px-2.5 py-1.5 text-sm font-semibold bg-white border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div class="w-28">
+                  <label class="block text-[10px] font-semibold uppercase text-indigo-700 mb-0.5">GST @18% (₹)</label>
+                  <div id="emiGstPreview" class="px-2.5 py-1.5 text-sm font-bold text-indigo-900 bg-indigo-100/70 rounded-lg text-center">₹0</div>
+                </div>
+              </div>
+              <p class="text-[11px] text-indigo-700 leading-snug">
+                Will log <strong>3 sequential rows</strong>: Principal (<code>EMI</code>), Interest (<code>Interest</code>), and GST (<code>GST</code>, Notes: <code>GST @18%</code>).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. PRIMARY SAVE BUTTON -->
+        <div class="pt-1">
+          <button
+            type="button"
+            id="btnSaveExpense"
+            onclick="saveExpense()"
+            class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2"
+          >
+            <span id="btnSaveLabel">Save Expense</span>
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 2: HISTORY & QUEUE ==================== -->
+      <section id="tab-history" class="hidden p-3.5 space-y-3.5">
+
+        <!-- Summary Strip -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Today Outflow</div>
+            <div class="text-base font-extrabold text-slate-900 mt-0.5" id="statTodayOutflow">₹0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Today Share</div>
+            <div class="text-base font-extrabold text-emerald-600 mt-0.5" id="statTodayShare">₹0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pending/Sync</div>
+            <div class="text-base font-extrabold text-amber-600 mt-0.5" id="statPendingCount">0</div>
+          </div>
+        </div>
+
+        <!-- Filter Pills + Bulk Retry -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="setHistoryFilter('all')" data-filter="all" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white">All</button>
+            <button type="button" onclick="setHistoryFilter('pending')" data-filter="pending" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200">Pending Review</button>
+            <button type="button" onclick="setHistoryFilter('unsynced')" data-filter="unsynced" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200">Unsynced</button>
+          </div>
+          <button type="button" id="btnRetryAll" onclick="retryAllUnsynced()" class="hidden text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1.5 rounded-lg hover:bg-indigo-100">
+            Retry All
+          </button>
+        </div>
+
+        <!-- Bulk Export Bar -->
+        <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Export to Excel (15 Exact Columns)</span>
+            <label class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 cursor-pointer">
+              <input type="checkbox" id="chkIncludeHeaders" class="rounded text-emerald-600 focus:ring-emerald-500" />
+              Include Headers
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="copyAsTSV()" class="py-2 px-3 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 active:scale-95 transition">
+              Copy for Excel (TSV)
+            </button>
+            <button type="button" onclick="exportCSV()" class="py-2 px-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 active:scale-95 transition">
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Expense List -->
+        <div id="historyList" class="space-y-2.5"></div>
+
+      </section>
+
+      <!-- ==================== TAB 3: SYNC & SETUP ==================== -->
+      <section id="tab-setup" class="hidden p-3.5 space-y-3.5">
+
+        <!-- Webhook & Auth Card -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">SharePoint / Power Automate Sync</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Paste your Power Automate HTTP trigger URL or Cloudflare Worker URL to auto-sync rows.</p>
+          </div>
+
+          <div>
+            <label for="settingWebhookUrl" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Webhook Endpoint URL</label>
+            <input type="url" id="settingWebhookUrl" placeholder="https://prod-xx.centralindia.logic.azure.com/..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white font-mono" />
+          </div>
+
+          <div>
+            <label for="settingApiKey" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Secret Key / Passphrase (Optional)</label>
+            <input type="password" id="settingApiKey" placeholder="Sent as x-api-key header" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="saveSettings()" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">
+              Save Settings
+            </button>
+            <button type="button" onclick="testWebhook()" class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">
+              Test Connection
+            </button>
+          </div>
+        </div>
+
+        <!-- Counter & Custom Chips Card -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <h2 class="text-sm font-bold text-slate-900">Counter & Quick Chips</h2>
+
+          <div>
+            <label for="settingNextSno" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Next "S No" Counter</label>
+            <input type="number" id="settingNextSno" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div>
+            <label for="settingFriends" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Friend Chips (comma-separated)</label>
+            <input type="text" id="settingFriends" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div>
+            <label for="settingMerchants" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Merchant Chips (comma-separated)</label>
+            <textarea id="settingMerchants" rows="2" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          </div>
+
+          <button type="button" onclick="saveSettings()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+            Update Counter & Chips
+          </button>
+        </div>
+
+        <!-- Sample JSON Payload for Power Automate -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Sample JSON Payload</h2>
+              <p class="text-[11px] text-slate-500">Paste into Power Automate's "Use sample payload to generate schema".</p>
+            </div>
+            <button type="button" onclick="copySampleJson()" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100">
+              Copy JSON
+            </button>
+          </div>
+          <pre id="sampleJsonBlock" class="bg-slate-900 text-emerald-300 text-[11px] p-3 rounded-xl overflow-x-auto font-mono leading-relaxed"></pre>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- STICKY BOTTOM NAVIGATION BAR -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] bg-white/95 backdrop-blur border-t border-slate-200 z-30 bottom-nav-safe">
+      <div class="grid grid-cols-3 h-16">
+        <button type="button" onclick="switchTab('add')" id="nav-add" class="flex flex-col items-center justify-center gap-1 text-emerald-600 font-semibold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          <span class="text-[11px]">Add</span>
+        </button>
+        <button type="button" onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center gap-1 text-slate-400 font-medium relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z"/></svg>
+          <span class="text-[11px]">History</span>
+          <span id="navHistoryBadge" class="hidden absolute top-2 right-8 bg-amber-500 text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+        <button type="button" onclick="switchTab('setup')" id="nav-setup" class="flex flex-col items-center justify-center gap-1 text-slate-400 font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 0 1 1.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.559.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.894.149c-.424.07-.764.383-.929.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 0 1-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.398.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 0 1-.12-1.45l.527-.737c.25-.35.272-.806.108-1.204-.165-.397-.506-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.108-1.204l-.526-.738a1.125 1.125 0 0 1 .12-1.45l.773-.773a1.125 1.125 0 0 1 1.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+          <span class="text-[11px]">Sync & Setup</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-[90%] w-max px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+    <!-- CUSTOM CONFIRMATION MODAL (No browser alert/confirm) -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl space-y-4">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900" id="confirmTitle">Delete Expense?</h3>
+          <p class="text-xs text-slate-500 mt-1" id="confirmMessage">This removes the entry from your local history.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeConfirmModal()" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="button" id="confirmActionBtn" class="py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Delete</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & EXACT 15-COLUMN SCHEMA
+    // =========================================================================
+    const EXCEL_COLUMNS = [
+      "S No", "Reason", "Category", "Paid By", "Amount", "Bank",
+      "Date", "Time", "My Share", "Comments", "Additional Notes",
+      "Month", "Self Flag", "Splitwise", "Type of Card"
+    ];
+
+    const REASON_PRESETS = [
+      { reason: "Breakfast", category: "Food" },
+      { reason: "Lunch", category: "Food" },
+      { reason: "Dinner", category: "Food" },
+      { reason: "Snacks", category: "Food" },
+      { reason: "Dessert", category: "Food" },
+      { reason: "Groceries", category: "Food" },
+      { reason: "Auto", category: "Travel" },
+      { reason: "Cab", category: "Travel" },
+      { reason: "Bus", category: "Travel" },
+      { reason: "Movie Tkts", category: "Entertainment" },
+      { reason: "Pickle Ball", category: "Entertainment" },
+      { reason: "Shopping", category: "Shopping" },
+      { reason: "Rent", category: "Household" }
+    ];
+
+    const CATEGORIES = ["Food", "Travel", "Entertainment", "Shopping", "Household", "Other"];
+
+    const BANKS = [
+      "Airtel Axis", "HDFC Diners", "Axis Debit", "Axis Select",
+      "ICICI Sapphiro", "HSBC Live+", "HDFC Ultimo", "ICICI MMT",
+      "Meal Card", "Cash/UPI", "None"
+    ];
+
+    const CARD_TYPES = ["None", "Amex 6001", "Mastercard", "RuPay", "EMI", "Interest", "GST"];
+
+    const DEFAULT_SETTINGS = {
+      webhookUrl: "",
+      apiKey: "",
+      nextSno: 1531,
+      friends: ["Sravan", "Sushma", "Madhu", "Madastu"],
+      merchants: ["Swiggy", "Swiggy Instamart", "Zomato", "Uber", "Rapido", "Hunger Box", "BookMyShow", "Amazon", "Abhi Bus", "Playo"]
+    };
+
+    const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT
+    // =========================================================================
+    let settings = loadSettings();
+    let expenses = loadExpenses();
+    let historyFilter = "all";
+    let editingId = null;
+
+    // Form State
+    let formState = {
+      splitMode: "full", // full, 2, 3, 4, 0, pending, custom
+      reason: "Lunch",
+      category: "Food",
+      paidBy: "Self",
+      bank: "Airtel Axis",
+      selfFlag: 0,
+      selfFlagManual: false,
+      splitwise: "", // "" or 1
+      reviewStatus: "Confirmed",
+      cardType: "" // "" or Amex 6001, etc.
+    };
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem("exp_tracker_settings_v1");
+        return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+      } catch {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function persistSettings() {
+      localStorage.setItem("exp_tracker_settings_v1", JSON.stringify(settings));
+      updateHeaderAndSyncUI();
+    }
+
+    function loadExpenses() {
+      try {
+        const raw = localStorage.getItem("exp_tracker_entries_v1");
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function persistExpenses() {
+      localStorage.setItem("exp_tracker_entries_v1", JSON.stringify(expenses));
+      renderHistory();
+      updateHeaderAndSyncUI();
+    }
+
+    // =========================================================================
+    // 3. INITIALIZATION
+    // =========================================================================
+    function init() {
+      renderReasonChips();
+      renderCategoryChips();
+      renderPaidByChips();
+      renderBankChips();
+      renderMerchantChips();
+      renderCardTypeChips();
+      resetDateTimeToNow();
+      populateSettingsForm();
+      renderSampleJson();
+      updateHeaderAndSyncUI();
+      renderHistory();
+      syncFormVisuals();
+    }
+
+    // =========================================================================
+    // 4. DATE & TIME FORMATTING (EXACT EXCEL FORMATS)
+    // =========================================================================
+    function resetDateTimeToNow() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("inputDate").value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById("inputTime").value = `${hh}:${min}`;
+      updateDateTimePreview();
+    }
+
+    function getFormattedDateParts() {
+      const dateVal = document.getElementById("inputDate").value; // YYYY-MM-DD
+      const timeVal = document.getElementById("inputTime").value; // HH:MM
+      if (!dateVal) return { dateStr: "", timeStr: "", monthStr: "" };
+
+      const [yyyy, mm, dd] = dateVal.split("-");
+      const dateStr = `${dd}-${mm}-${yyyy}`;
+      const monthStr = `${MONTHS_SHORT[parseInt(mm, 10) - 1]}-${yyyy.slice(2)}`;
+
+      let timeStr = "";
+      if (timeVal) {
+        let [h, m] = timeVal.split(":").map(Number);
+        const ampm = h >= 12 ? "PM" : "AM";
+        h = h % 12 || 12;
+        timeStr = `${h}:${String(m).padStart(2, "0")} ${ampm}`;
+      }
+      return { dateStr, timeStr, monthStr };
+    }
+
+    function updateDateTimePreview() {
+      const { dateStr, timeStr, monthStr } = getFormattedDateParts();
+      document.getElementById("dateTimePreviewPill").textContent = `${dateStr} · ${timeStr} · ${monthStr}`;
+    }
+
+    // =========================================================================
+    // 5. FORM INTERACTIONS & AUTO-LOGIC
+    // =========================================================================
+    function handleAmountInput() {
+      if (formState.splitMode !== "custom" && formState.splitMode !== "pending") {
+        recalculateMyShareFromSplit();
+      }
+      recalculateSelfFlag();
+    }
+
+    function applySplit(mode) {
+      formState.splitMode = mode;
+      const myShareInput = document.getElementById("inputMyShare");
+      const badge = document.getElementById("myShareStatusBadge");
+
+      if (mode === "pending") {
+        myShareInput.value = "";
+        myShareInput.placeholder = "Pending";
+        badge.textContent = "Pending";
+        badge.className = "text-[10px] font-semibold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded";
+        setReviewStatus("Pending Split");
+      } else {
+        myShareInput.placeholder = "0";
+        badge.textContent = mode === "full" ? "Auto" : `Split (${mode === "0" ? "₹0" : "÷" + mode})`;
+        badge.className = "text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded";
+        recalculateMyShareFromSplit();
+      }
+
+      updateSplitChipStyles();
+      recalculateSelfFlag();
+    }
+
+    function recalculateMyShareFromSplit() {
+      const amt = parseFloat(document.getElementById("inputAmount").value);
+      const myShareInput = document.getElementById("inputMyShare");
+      if (isNaN(amt)) {
+        myShareInput.value = "";
+        return;
+      }
+      if (formState.splitMode === "full") myShareInput.value = amt;
+      else if (formState.splitMode === "2") myShareInput.value = Math.round((amt / 2) * 100) / 100;
+      else if (formState.splitMode === "3") myShareInput.value = Math.round((amt / 3) * 100) / 100;
+      else if (formState.splitMode === "4") myShareInput.value = Math.round((amt / 4) * 100) / 100;
+      else if (formState.splitMode === "0") myShareInput.value = 0;
+    }
+
+    function handleMyShareManualInput() {
+      formState.splitMode = "custom";
+      const badge = document.getElementById("myShareStatusBadge");
+      badge.textContent = "Custom";
+      badge.className = "text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded";
+      updateSplitChipStyles();
+      recalculateSelfFlag();
+    }
+
+    function updateSplitChipStyles() {
+      document.querySelectorAll(".split-chip").forEach(btn => {
+        const active = btn.dataset.split === formState.splitMode;
+        if (active) {
+          btn.className = "chip-btn split-chip px-3 py-1.5 rounded-lg text-xs font-semibold border bg-emerald-600 text-white border-emerald-600 shrink-0";
+        } else if (btn.dataset.split === "pending") {
+          btn.className = "chip-btn split-chip px-3 py-1.5 rounded-lg text-xs font-semibold border bg-amber-50 text-amber-700 border-amber-200 shrink-0";
+        } else {
+          btn.className = "chip-btn split-chip px-3 py-1.5 rounded-lg text-xs font-semibold border bg-slate-50 text-slate-700 border-slate-200 shrink-0";
+        }
+      });
+    }
+
+    function recalculateSelfFlag() {
+      if (formState.selfFlagManual) return;
+      const amt = parseFloat(document.getElementById("inputAmount").value);
+      const myShareRaw = document.getElementById("inputMyShare").value;
+      const myShare = parseFloat(myShareRaw);
+
+      let isShared = false;
+      if (formState.paidBy !== "Self") isShared = true;
+      else if (formState.splitMode === "pending") isShared = true;
+      else if (!isNaN(amt) && myShareRaw !== "" && myShare !== amt) isShared = true;
+
+      formState.selfFlag = isShared ? 1 : 0;
+      updateSelfFlagUI();
+    }
+
+    function toggleSelfFlagManual() {
+      formState.selfFlagManual = true;
+      formState.selfFlag = formState.selfFlag === 1 ? 0 : 1;
+      updateSelfFlagUI();
+    }
+
+    function updateSelfFlagUI() {
+      const btn = document.getElementById("btnSelfFlag");
+      const label = document.getElementById("selfFlagLabel");
+      const badge = document.getElementById("selfFlagAutoBadge");
+      if (formState.selfFlag === 1) {
+        btn.className = "chip-btn flex items-center justify-between px-3 py-2.5 rounded-xl border border-indigo-300 bg-indigo-50 text-left";
+        label.textContent = "1 (Shared)";
+        label.className = "text-xs font-bold text-indigo-800";
+      } else {
+        btn.className = "chip-btn flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left";
+        label.textContent = "0 (Solo)";
+        label.className = "text-xs font-bold text-slate-800";
+      }
+      badge.textContent = formState.selfFlagManual ? "Manual" : "Auto";
+    }
+
+    function toggleSplitwise() {
+      formState.splitwise = formState.splitwise === 1 ? "" : 1;
+      updateSplitwiseUI();
+    }
+
+    function updateSplitwiseUI() {
+      const btn = document.getElementById("btnSplitwise");
+      const label = document.getElementById("splitwiseLabel");
+      const dot = document.getElementById("splitwiseDot");
+      if (formState.splitwise === 1) {
+        btn.className = "chip-btn flex items-center justify-between px-3 py-2.5 rounded-xl border border-emerald-400 bg-emerald-50 text-left";
+        label.textContent = "1 (Synced)";
+        label.className = "text-xs font-bold text-emerald-800";
+        dot.className = "w-3 h-3 rounded-full bg-emerald-500";
+      } else {
+        btn.className = "chip-btn flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left";
+        label.textContent = "Off (Blank)";
+        label.className = "text-xs font-bold text-slate-800";
+        dot.className = "w-3 h-3 rounded-full bg-slate-300";
+      }
+    }
+
+    function setReviewStatus(status) {
+      formState.reviewStatus = status;
+      document.querySelectorAll(".review-chip").forEach(btn => {
+        const active = btn.dataset.review === status;
+        if (active) {
+          const color = status === "Confirmed" ? "bg-emerald-600 border-emerald-600 text-white"
+            : status === "Pending Split" ? "bg-amber-500 border-amber-500 text-white"
+            : "bg-rose-500 border-rose-500 text-white";
+          btn.className = `chip-btn review-chip py-1.5 rounded-lg text-xs font-semibold border ${color}`;
+        } else {
+          btn.className = "chip-btn review-chip py-1.5 rounded-lg text-xs font-semibold border bg-slate-50 text-slate-600 border-slate-200";
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. CHIP RENDERERS
+    // =========================================================================
+    function renderReasonChips() {
+      const container = document.getElementById("reasonChipsContainer");
+      container.innerHTML = REASON_PRESETS.map(p => {
+        const active = formState.reason === p.reason;
+        return `<button type="button" onclick="selectReason('${p.reason}', '${p.category}')" class="chip-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${
+          active ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-700 border-slate-200"
+        }">${p.reason}</button>`;
+      }).join("");
+    }
+
+    function selectReason(reason, category) {
+      formState.reason = reason;
+      formState.category = category;
+      document.getElementById("inputReason").value = "";
+      renderReasonChips();
+      renderCategoryChips();
+      document.getElementById("selectedCategoryPill").textContent = category;
+    }
+
+    function handleCustomReasonInput() {
+      const val = document.getElementById("inputReason").value.trim();
+      if (val) {
+        formState.reason = val;
+        renderReasonChips();
+      }
+    }
+
+    function renderCategoryChips() {
+      const container = document.getElementById("categoryChipsContainer");
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = formState.category === cat;
+        return `<button type="button" onclick="selectCategory('${cat}')" class="chip-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
+          active ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-600 border-slate-200"
+        }">${cat}</button>`;
+      }).join("");
+      document.getElementById("selectedCategoryPill").textContent = formState.category;
+    }
+
+    function selectCategory(cat) {
+      formState.category = cat;
+      renderCategoryChips();
+    }
+
+    function renderPaidByChips() {
+      const list = ["Self", ...settings.friends];
+      const container = document.getElementById("paidByChipsContainer");
+      container.innerHTML = list.map(person => {
+        const active = formState.paidBy === person;
+        return `<button type="button" onclick="selectPaidBy('${person.replace(/'/g, "\\'")}')" class="chip-btn px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+          active ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-700 border-slate-200"
+        }">${person}</button>`;
+      }).join("");
+    }
+
+    function selectPaidBy(person) {
+      formState.paidBy = person;
+      document.getElementById("inputPaidByCustom").value = "";
+      if (person !== "Self") {
+        formState.bank = "";
+        document.getElementById("bankHint").textContent = "Cleared (Friend paid)";
+      } else {
+        if (!formState.bank) formState.bank = "Airtel Axis";
+        document.getElementById("bankHint").textContent = "";
+      }
+      renderPaidByChips();
+      renderBankChips();
+      recalculateSelfFlag();
+    }
+
+    function handleCustomPaidByInput() {
+      const val = document.getElementById("inputPaidByCustom").value.trim();
+      if (val) {
+        formState.paidBy = val;
+        if (val.toLowerCase() !== "self") {
+          formState.bank = "";
+          document.getElementById("bankHint").textContent = "Cleared (Friend paid)";
+        }
+        renderPaidByChips();
+        renderBankChips();
+        recalculateSelfFlag();
+      }
+    }
+
+    function renderBankChips() {
+      const container = document.getElementById("bankChipsContainer");
+      container.innerHTML = BANKS.map(bank => {
+        const val = bank === "None" ? "" : bank;
+        const active = formState.bank === val;
+        return `<button type="button" onclick="selectBank('${val}')" class="chip-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${
+          active ? "bg-emerald-600 text-white border-emerald-600" : "bg-slate-50 text-slate-700 border-slate-200"
+        }">${bank}</button>`;
+      }).join("");
+      document.getElementById("sapphiroHint").classList.toggle("hidden", formState.bank !== "ICICI Sapphiro");
+    }
+
+    function selectBank(bank) {
+      formState.bank = bank;
+      document.getElementById("bankHint").textContent = "";
+      renderBankChips();
+    }
+
+    function renderMerchantChips() {
+      const container = document.getElementById("merchantChipsContainer");
+      container.innerHTML = settings.merchants.map(m => {
+        return `<button type="button" onclick="selectMerchant('${m.replace(/'/g, "\\'")}')" class="chip-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100">${m}</button>`;
+      }).join("");
+    }
+
+    function selectMerchant(merchant) {
+      document.getElementById("inputComments").value = merchant;
+    }
+
+    function renderCardTypeChips() {
+      const container = document.getElementById("cardTypeChipsContainer");
+      container.innerHTML = CARD_TYPES.map(ct => {
+        const val = ct === "None" ? "" : ct;
+        const active = formState.cardType === val;
+        return `<button type="button" onclick="selectCardType('${val}')" class="chip-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${
+          active ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700 border-slate-200"
+        }">${ct}</button>`;
+      }).join("");
+
+      const emiBox = document.getElementById("emiBundleBox");
+      if (formState.cardType === "EMI" && !editingId) {
+        emiBox.classList.remove("hidden");
+      } else {
+        emiBox.classList.add("hidden");
+      }
+    }
+
+    function selectCardType(val) {
+      formState.cardType = val;
+      renderCardTypeChips();
+    }
+
+    function toggleEmiBundleInputs() {
+      const checked = document.getElementById("chkEmiBundle").checked;
+      document.getElementById("emiBundleInputs").classList.toggle("hidden", !checked);
+      updateEmiPreview();
+    }
+
+    function updateEmiPreview() {
+      const interest = parseFloat(document.getElementById("inputEmiInterest").value) || 0;
+      const gst = Math.round(interest * 0.18);
+      document.getElementById("emiGstPreview").textContent = `₹${gst}`;
+    }
+
+    function syncFormVisuals() {
+      updateSplitChipStyles();
+      updateSelfFlagUI();
+      updateSplitwiseUI();
+      setReviewStatus(formState.reviewStatus);
+      renderReasonChips();
+      renderCategoryChips();
+      renderPaidByChips();
+      renderBankChips();
+      renderCardTypeChips();
+    }
+
+    // =========================================================================
+    // 7. SAVE & SYNC EXPENSE (WITH SMART EMI BUNDLE)
+    // =========================================================================
+    function buildExcelRowObject(sno, overrides = {}) {
+      const { dateStr, timeStr, monthStr } = getFormattedDateParts();
+      const amountVal = parseFloat(document.getElementById("inputAmount").value);
+      const myShareRaw = document.getElementById("inputMyShare").value;
+      const myShareVal = myShareRaw === "" ? "" : parseFloat(myShareRaw);
+
+      return {
+        "S No": sno,
+        "Reason": document.getElementById("inputReason").value.trim() || formState.reason,
+        "Category": formState.category,
+        "Paid By": document.getElementById("inputPaidByCustom").value.trim() || formState.paidBy,
+        "Amount": isNaN(amountVal) ? 0 : amountVal,
+        "Bank": formState.bank,
+        "Date": dateStr,
+        "Time": timeStr,
+        "My Share": myShareVal,
+        "Comments": document.getElementById("inputComments").value.trim(),
+        "Additional Notes": document.getElementById("inputAdditionalNotes").value.trim(),
+        "Month": monthStr,
+        "Self Flag": formState.selfFlag,
+        "Splitwise": formState.splitwise,
+        "Type of Card": formState.cardType,
+        ...overrides
+      };
+    }
+
+    async function saveExpense() {
+      const amtInput = document.getElementById("inputAmount").value;
+      if (!amtInput || isNaN(parseFloat(amtInput))) {
+        showToast("Please enter a valid Amount");
+        document.getElementById("inputAmount").focus();
+        return;
+      }
+
+      // EDIT EXISTING ENTRY
+      if (editingId) {
+        const idx = expenses.findIndex(e => e.id === editingId);
+        if (idx !== -1) {
+          const existingSno = expenses[idx].data["S No"];
+          const updatedData = buildExcelRowObject(existingSno);
+          expenses[idx].data = updatedData;
+          expenses[idx].reviewStatus = formState.reviewStatus;
+          expenses[idx].syncStatus = settings.webhookUrl ? "pending" : "local";
+          persistExpenses();
+          showToast(`Updated Entry #${existingSno}`);
+          if (settings.webhookUrl) {
+            await syncEntryToWebhook(expenses[idx]);
+          }
+        }
+        cancelEdit();
+        switchTab("history");
+        return;
+      }
+
+      // NEW ENTRY (OR 3-ROW EMI BUNDLE)
+      const isEmiBundle = formState.cardType === "EMI" && document.getElementById("chkEmiBundle").checked;
+      const rowsToCreate = [];
+
+      const sno1 = Number(settings.nextSno);
+      rowsToCreate.push(buildExcelRowObject(sno1));
+      settings.nextSno = sno1 + 1;
+
+      if (isEmiBundle) {
+        const interestAmt = parseFloat(document.getElementById("inputEmiInterest").value) || 0;
+        const gstAmt = Math.round(interestAmt * 0.18);
+
+        const sno2 = Number(settings.nextSno);
+        rowsToCreate.push(buildExcelRowObject(sno2, {
+          "Amount": interestAmt,
+          "My Share": interestAmt,
+          "Additional Notes": "Interest",
+          "Type of Card": "Interest"
+        }));
+        settings.nextSno = sno2 + 1;
+
+        const sno3 = Number(settings.nextSno);
+        rowsToCreate.push(buildExcelRowObject(sno3, {
+          "Amount": gstAmt,
+          "My Share": gstAmt,
+          "Additional Notes": "GST @18%",
+          "Type of Card": "GST"
+        }));
+        settings.nextSno = sno3 + 1;
+      }
+
+      persistSettings();
+      populateSettingsForm();
+
+      const newRecords = rowsToCreate.map(row => ({
+        id: "exp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        createdAt: new Date().toISOString(),
+        reviewStatus: formState.reviewStatus,
+        syncStatus: settings.webhookUrl ? "pending" : "local",
+        data: row
+      }));
+
+      // Prepend newest first
+      expenses = [...newRecords.reverse(), ...expenses];
+      persistExpenses();
+
+      // Reset form inputs for quick next entry
+      resetFormAfterSave();
+
+      if (settings.webhookUrl) {
+        showToast(isEmiBundle ? "Saved 3 EMI rows! Syncing..." : "Saved! Syncing to SharePoint...");
+        for (const rec of newRecords.reverse()) {
+          await syncEntryToWebhook(rec);
+        }
+      } else {
+        showToast(isEmiBundle ? "Saved 3 EMI rows locally" : `Saved #${sno1} locally`);
+      }
+    }
+
+    function resetFormAfterSave() {
+      document.getElementById("inputAmount").value = "";
+      document.getElementById("inputMyShare").value = "";
+      document.getElementById("inputComments").value = "";
+      document.getElementById("inputAdditionalNotes").value = "";
+      document.getElementById("inputReason").value = "";
+      document.getElementById("inputPaidByCustom").value = "";
+      document.getElementById("chkEmiBundle").checked = false;
+      document.getElementById("emiBundleInputs").classList.add("hidden");
+      document.getElementById("inputEmiInterest").value = "";
+
+      formState.splitMode = "full";
+      formState.selfFlagManual = false;
+      formState.selfFlag = 0;
+      formState.splitwise = "";
+      formState.reviewStatus = "Confirmed";
+      formState.cardType = "";
+      formState.paidBy = "Self";
+      if (!formState.bank) formState.bank = "Airtel Axis";
+
+      resetDateTimeToNow();
+      syncFormVisuals();
+    }
+
+    // =========================================================================
+    // 8. WEBHOOK SYNC LOGIC
+    // =========================================================================
+    async function syncEntryToWebhook(record) {
+      if (!settings.webhookUrl) return;
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (settings.apiKey) headers["x-api-key"] = settings.apiKey;
+
+        const res = await fetch(settings.webhookUrl, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(record.data)
+        });
+
+        if (res.ok) {
+          record.syncStatus = "synced";
+          persistExpenses();
+          showToast(`Synced #${record.data["S No"]} to SharePoint`);
+        } else {
+          record.syncStatus = "failed";
+          persistExpenses();
+          showToast(`Sync failed (${res.status}) — saved for retry`);
+        }
+      } catch (err) {
+        record.syncStatus = "failed";
+        persistExpenses();
+        showToast("Network/CORS error — saved locally for retry");
+      }
+    }
+
+    async function retrySync(id) {
+      const rec = expenses.find(e => e.id === id);
+      if (!rec) return;
+      if (!settings.webhookUrl) {
+        showToast("Set a Webhook URL in Sync & Setup first");
+        switchTab("setup");
+        return;
+      }
+      showToast(`Retrying #${rec.data["S No"]}...`);
+      await syncEntryToWebhook(rec);
+    }
+
+    async function retryAllUnsynced() {
+      if (!settings.webhookUrl) {
+        showToast("Set a Webhook URL in Sync & Setup first");
+        switchTab("setup");
+        return;
+      }
+      const pending = expenses.filter(e => e.syncStatus !== "synced").reverse();
+      if (!pending.length) return;
+      showToast(`Syncing ${pending.length} entries...`);
+      for (const rec of pending) {
+        await syncEntryToWebhook(rec);
+      }
+    }
+
+    async function testWebhook() {
+      const url = document.getElementById("settingWebhookUrl").value.trim();
+      const apiKey = document.getElementById("settingApiKey").value.trim();
+      if (!url) {
+        showToast("Enter a Webhook URL first");
+        return;
+      }
+      showToast("Testing connection...");
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (apiKey) headers["x-api-key"] = apiKey;
+        const res = await fetch(url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ test: true, message: "Expense Tracker Webhook Test" })
+        });
+        if (res.ok) showToast("Webhook connected successfully!");
+        else showToast(`Webhook returned HTTP ${res.status}`);
+      } catch {
+        showToast("Connection failed (check URL or CORS)");
+      }
+    }
+
+    // =========================================================================
+    // 9. HISTORY, EDIT, DELETE & EXPORTS
+    // =========================================================================
+    function setHistoryFilter(filter) {
+      historyFilter = filter;
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? "filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white"
+          : "filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200";
+      });
+      renderHistory();
+    }
+
+    function renderHistory() {
+      // Calculate today's stats
+      const now = new Date();
+      const todayStr = `${String(now.getDate()).padStart(2, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()}`;
+      let todayOutflow = 0;
+      let todayShare = 0;
+      let pendingCount = 0;
+      let unsyncedCount = 0;
+
+      expenses.forEach(e => {
+        if (e.data["Date"] === todayStr) {
+          if (e.data["Paid By"] === "Self") todayOutflow += Number(e.data["Amount"]) || 0;
+          todayShare += Number(e.data["My Share"]) || 0;
+        }
+        if (e.reviewStatus !== "Confirmed" || e.syncStatus === "failed" || e.syncStatus === "pending") {
+          pendingCount++;
+        }
+        if (e.syncStatus !== "synced") unsyncedCount++;
+      });
+
+      document.getElementById("statTodayOutflow").textContent = `₹${todayOutflow.toLocaleString("en-IN")}`;
+      document.getElementById("statTodayShare").textContent = `₹${todayShare.toLocaleString("en-IN")}`;
+      document.getElementById("statPendingCount").textContent = pendingCount;
+
+      const navBadge = document.getElementById("navHistoryBadge");
+      if (pendingCount > 0) {
+        navBadge.textContent = pendingCount;
+        navBadge.classList.remove("hidden");
+      } else {
+        navBadge.classList.add("hidden");
+      }
+
+      document.getElementById("btnRetryAll").classList.toggle("hidden", !(settings.webhookUrl && unsyncedCount > 0));
+
+      // Filter list
+      const filtered = expenses.filter(e => {
+        if (historyFilter === "pending") return e.reviewStatus !== "Confirmed";
+        if (historyFilter === "unsynced") return e.syncStatus !== "synced";
+        return true;
+      });
+
+      const listEl = document.getElementById("historyList");
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80">
+            <div class="text-sm font-bold text-slate-700">No expenses found</div>
+            <p class="text-xs text-slate-400 mt-1">Logged expenses appear here for quick editing and Excel export.</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(e => {
+        const d = e.data;
+        const syncBadge = e.syncStatus === "synced"
+          ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Synced</span>`
+          : e.syncStatus === "failed"
+          ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">Failed</span>`
+          : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Local</span>`;
+
+        const reviewBadge = e.reviewStatus !== "Confirmed"
+          ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${e.reviewStatus}</span>`
+          : "";
+
+        const myShareDisplay = d["My Share"] === "" ? "Pending" : `₹${Number(d["My Share"]).toLocaleString("en-IN")}`;
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-mono font-bold text-slate-400">#${d["S No"]}</span>
+                  <span class="text-sm font-bold text-slate-900">${escapeHtml(d["Reason"])}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(d["Category"])}</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">
+                  ${escapeHtml(d["Comments"] || "No merchant")} ${d["Additional Notes"] ? "· " + escapeHtml(d["Additional Notes"]) : ""}
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-base font-extrabold text-slate-900">₹${Number(d["Amount"]).toLocaleString("en-IN")}</div>
+                <div class="text-[11px] font-semibold text-emerald-700">Share: ${myShareDisplay}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span>${d["Date"]} · ${d["Time"]}</span>
+                <span>·</span>
+                <span class="font-medium text-slate-700">${escapeHtml(d["Paid By"])}</span>
+                ${d["Bank"] ? `<span>(${escapeHtml(d["Bank"])})</span>` : ""}
+                ${d["Type of Card"] ? `<span class="px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 font-semibold">${escapeHtml(d["Type of Card"])}</span>` : ""}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <div class="flex items-center gap-1.5">
+                ${syncBadge}
+                ${reviewBadge}
+                ${d["Splitwise"] === 1 ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700">Splitwise</span>` : ""}
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${e.syncStatus !== "synced" && settings.webhookUrl ? `<button type="button" onclick="retrySync('${e.id}')" class="text-xs font-semibold text-indigo-600 px-2 py-1 rounded-lg hover:bg-indigo-50">Sync</button>` : ""}
+                <button type="button" onclick="startEdit('${e.id}')" class="text-xs font-semibold text-slate-700 px-2 py-1 rounded-lg hover:bg-slate-100">Edit</button>
+                <button type="button" onclick="confirmDelete('${e.id}')" class="text-xs font-semibold text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50">Delete</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function startEdit(id) {
+      const rec = expenses.find(e => e.id === id);
+      if (!rec) return;
+      editingId = id;
+      const d = rec.data;
+
+      document.getElementById("inputAmount").value = d["Amount"];
+      document.getElementById("inputMyShare").value = d["My Share"];
+      document.getElementById("inputComments").value = d["Comments"] || "";
+      document.getElementById("inputAdditionalNotes").value = d["Additional Notes"] || "";
+
+      // Parse DD-MM-YYYY back to YYYY-MM-DD
+      if (d["Date"] && d["Date"].includes("-")) {
+        const [dd, mm, yyyy] = d["Date"].split("-");
+        document.getElementById("inputDate").value = `${yyyy}-${mm}-${dd}`;
+      }
+      // Parse h:mm AM/PM back to HH:MM
+      if (d["Time"]) {
+        const match = d["Time"].match(/(\d+):(\d+)\s*(AM|PM)/i);
+        if (match) {
+          let h = parseInt(match[1], 10);
+          const m = match[2];
+          const ampm = match[3].toUpperCase();
+          if (ampm === "PM" && h !== 12) h += 12;
+          if (ampm === "AM" && h === 12) h = 0;
+          document.getElementById("inputTime").value = `${String(h).padStart(2, "0")}:${m}`;
+        }
+      }
+      updateDateTimePreview();
+
+      formState.reason = d["Reason"];
+      formState.category = d["Category"];
+      formState.paidBy = d["Paid By"];
+      formState.bank = d["Bank"] || "";
+      formState.selfFlag = d["Self Flag"];
+      formState.selfFlagManual = true;
+      formState.splitwise = d["Splitwise"] === 1 ? 1 : "";
+      formState.cardType = d["Type of Card"] || "";
+      formState.reviewStatus = rec.reviewStatus || "Confirmed";
+      formState.splitMode = d["My Share"] === "" ? "pending" : "custom";
+
+      document.getElementById("editBannerSno").textContent = d["S No"];
+      document.getElementById("editBanner").classList.remove("hidden");
+      document.getElementById("btnSaveLabel").textContent = `Update Entry #${d["S No"]}`;
+
+      syncFormVisuals();
+      switchTab("add");
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      document.getElementById("editBanner").classList.add("hidden");
+      resetFormAfterSave();
+      updateHeaderAndSyncUI();
+    }
+
+    function confirmDelete(id) {
+      const rec = expenses.find(e => e.id === id);
+      if (!rec) return;
+      document.getElementById("confirmTitle").textContent = `Delete Entry #${rec.data["S No"]}?`;
+      document.getElementById("confirmMessage").textContent = `${rec.data["Reason"]} (₹${rec.data["Amount"]}) will be removed from local history.`;
+      document.getElementById("confirmActionBtn").onclick = () => {
+        expenses = expenses.filter(e => e.id !== id);
+        persistExpenses();
+        closeConfirmModal();
+        showToast("Entry deleted");
+      };
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModal").classList.add("hidden");
+    }
+
+    function copyAsTSV() {
+      if (!expenses.length) { showToast("No entries to copy"); return; }
+      const includeHeaders = document.getElementById("chkIncludeHeaders").checked;
+      const ordered = [...expenses].reverse(); // Chronological order for Excel pasting
+      const lines = [];
+      if (includeHeaders) lines.push(EXCEL_COLUMNS.join("\t"));
+      ordered.forEach(e => {
+        lines.push(EXCEL_COLUMNS.map(col => e.data[col] ?? "").join("\t"));
+      });
+      copyToClipboard(lines.join("\n"), `Copied ${ordered.length} rows for Excel!`);
+    }
+
+    function exportCSV() {
+      if (!expenses.length) { showToast("No entries to export"); return; }
+      const ordered = [...expenses].reverse();
+      const escapeCSV = (val) => {
+        const s = String(val ?? "");
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const lines = [EXCEL_COLUMNS.map(escapeCSV).join(",")];
+      ordered.forEach(e => {
+        lines.push(EXCEL_COLUMNS.map(col => escapeCSV(e.data[col])).join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Expense_Log_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("CSV downloaded");
+    }
+
+    // =========================================================================
+    // 10. SETTINGS & SAMPLE JSON
+    // =========================================================================
+    function populateSettingsForm() {
+      document.getElementById("settingWebhookUrl").value = settings.webhookUrl || "";
+      document.getElementById("settingApiKey").value = settings.apiKey || "";
+      document.getElementById("settingNextSno").value = settings.nextSno;
+      document.getElementById("settingFriends").value = settings.friends.join(", ");
+      document.getElementById("settingMerchants").value = settings.merchants.join(", ");
+    }
+
+    function saveSettings() {
+      settings.webhookUrl = document.getElementById("settingWebhookUrl").value.trim();
+      settings.apiKey = document.getElementById("settingApiKey").value.trim();
+      const sno = parseInt(document.getElementById("settingNextSno").value, 10);
+      if (!isNaN(sno) && sno > 0) settings.nextSno = sno;
+
+      const friendsRaw = document.getElementById("settingFriends").value;
+      settings.friends = friendsRaw.split(",").map(s => s.trim()).filter(Boolean);
+
+      const merchantsRaw = document.getElementById("settingMerchants").value;
+      settings.merchants = merchantsRaw.split(",").map(s => s.trim()).filter(Boolean);
+
+      persistSettings();
+      renderPaidByChips();
+      renderMerchantChips();
+      showToast("Settings saved");
+    }
+
+    function renderSampleJson() {
+      const sample = {
+        "S No": 1531,
+        "Reason": "Lunch",
+        "Category": "Food",
+        "Paid By": "Self",
+        "Amount": 230,
+        "Bank": "Airtel Axis",
+        "Date": "23-12-2026",
+        "Time": "1:30 PM",
+        "My Share": 230,
+        "Comments": "Hunger Box",
+        "Additional Notes": "Greens & More",
+        "Month": "Dec-26",
+        "Self Flag": 0,
+        "Splitwise": "",
+        "Type of Card": ""
+      };
+      document.getElementById("sampleJsonBlock").textContent = JSON.stringify(sample, null, 2);
+    }
+
+    function copySampleJson() {
+      const text = document.getElementById("sampleJsonBlock").textContent;
+      copyToClipboard(text, "Sample JSON copied!");
+    }
+
+    // =========================================================================
+    // 11. NAVIGATION & UTILITIES
+    // =========================================================================
+    function switchTab(tab) {
+      ["add", "history", "setup"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          navBtn.className = "flex flex-col items-center justify-center gap-1 text-emerald-600 font-semibold relative";
+        } else {
+          navBtn.className = "flex flex-col items-center justify-center gap-1 text-slate-400 font-medium relative";
+        }
+      });
+
+      const titles = { add: "Add Expense", history: "History & Queue", setup: "Sync & Setup" };
+      document.getElementById("headerTitle").textContent = titles[tab];
+      if (tab === "history") renderHistory();
+    }
+
+    function updateHeaderAndSyncUI() {
+      document.getElementById("headerSno").textContent = settings.nextSno;
+      const dot = document.getElementById("syncDot");
+      const text = document.getElementById("syncText");
+      const saveLabel = document.getElementById("btnSaveLabel");
+
+      if (settings.webhookUrl) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        text.textContent = "Webhook Ready";
+        if (!editingId) saveLabel.textContent = "Save & Sync to SharePoint";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-slate-400";
+        text.textContent = "Local Only";
+        if (!editingId) saveLabel.textContent = "Save Expense";
+      }
+    }
+
+    function copyToClipboard(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch {
+        showToast("Copy failed — please select manually");
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("opacity-0"), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Boot app
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
