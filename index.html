@@ -239,14 +239,6 @@ button:active { transform: scale(0.98); }
   padding: 9px 11px; border-radius: 10px;
   background: var(--emerald-soft); border: 1px solid rgba(16,185,129,0.32);
 }
-}
-@media (max-width: 959px) {
-  .desktop-only { display: none !important; }
-  .mobile-only { display: block !important; }
-  .add-grid, .analytics-charts-grid, .cards-grid, .offers-grid, .setup-grid {
-    display: flex; flex-direction: column; gap: 12px;
-  }
-}
 
 /* =========================================================================
    COMPONENTS: CARDS, INPUTS, CHIPS, TABLES, MODALS
@@ -1081,77 +1073,57 @@ table.data-table tr:hover td { background: var(--bg-hover); }
             <div class="row-between">
               <div>
                 <h3 class="card-title">Bulk CSV / TSV Import</h3>
-                <p class="card-sub">Pure-JS offline parser: handles ₹, commas, headers & blank rows.</p>
+                <p class="card-sub">Pure-JS offline parser: handles ₹, commas, quoted fields, whitespace headers & blank rows.</p>
               </div>
               <button class="btn btn-secondary btn-sm" onclick="loadDemoDataset()">Load Demo Data</button>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="openOfferModal()">+ Add Email Offer</button>
-          </div>
-          <div id="emailOffersList" class="offers-grid"></div>
-        </div>
-
-        <!-- 9-Card Portfolio Grid -->
-        <div id="cardsPortfolioGrid" class="cards-grid"></div>
-      </section>
-
-      <!-- ================================================================
-           TAB 5: DATA & SYNC
-           ================================================================ -->
-      <section id="tab-data" class="hidden section-stack">
-        <div class="setup-grid">
-          <!-- Bulk CSV / TSV Import -->
-          <div class="card section-stack">
-            <h3 class="card-title">Bulk CSV / TSV Import</h3>
-            <p class="card-sub">Pure-JS offline parser: handles ₹ symbols, commas, quoted fields, whitespace headers & blank rows.</p>
 
             <div class="grid-2">
-              <label class="card" style="border-style:dashed;text-align:center;cursor:pointer;padding:16px 10px;">
-                <input type="file" accept=".csv,.tsv,.txt" class="hidden" onchange="handleCsvFile(event,'expense')" />
-                <div class="fw-800" style="font-size:12.5px;">Import Expenses CSV</div>
-                <div class="card-sub mt-1">15 cols (e.g. Book1.csv)</div>
+              <label class="btn btn-secondary" style="cursor:pointer;text-align:center;">
+                <input type="file" accept=".csv,.tsv,.txt" style="display:none;" onchange="handleCsvFile(event,'expense')" />
+                Upload Expenses CSV
               </label>
-              <label class="card" style="border-style:dashed;text-align:center;cursor:pointer;padding:16px 10px;">
-                <input type="file" accept=".csv,.tsv,.txt" class="hidden" onchange="handleCsvFile(event,'credit')" />
-                <div class="fw-800 text-emerald" style="font-size:12.5px;">Import Credits CSV</div>
-                <div class="card-sub mt-1">10 cols (Credit Sheet)</div>
+              <label class="btn btn-secondary" style="cursor:pointer;text-align:center;">
+                <input type="file" accept=".csv,.tsv,.txt" style="display:none;" onchange="handleCsvFile(event,'credit')" />
+                Upload Credits CSV
               </label>
             </div>
 
-            <!-- Import Preview -->
-            <div id="importPreviewBox" class="hidden section-stack" style="padding:12px;border-radius:12px;background:var(--accent-soft);border:1px solid rgba(99,102,241,0.4);">
+            <!-- Import Preview Box -->
+            <div id="importPreviewBox" class="hidden section-stack" style="padding:12px;border-radius:11px;background:var(--accent-soft);border:1px solid rgba(99,102,241,0.4);">
               <div class="row-between">
-                <strong id="importPreviewTitle" style="font-size:12.5px;">Import Preview</strong>
-                <button class="btn-ghost" onclick="cancelImport()">Cancel</button>
+                <strong id="importPreviewTitle" style="font-size:12.5px;">Import Ready</strong>
+                <button type="button" class="btn-ghost" onclick="cancelImport()">Cancel</button>
               </div>
               <div id="importPreviewStats" class="card-sub" style="color:var(--text);"></div>
               <div class="grid-2">
-                <button class="btn btn-primary btn-sm" onclick="commitImport('replace')">Replace All</button>
-                <button class="btn btn-secondary btn-sm" onclick="commitImport('merge')">Merge / Append</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="commitImport('replace')">Replace All</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="commitImport('merge')">Merge / Append</button>
               </div>
             </div>
 
-            <!-- Post-Import Unmapped Triage -->
-            <div id="unmappedTriage" class="hidden section-stack" style="padding:12px;border-radius:12px;background:var(--amber-soft);border:1px solid rgba(245,158,11,0.4);">
-              <strong style="font-size:12px;color:var(--amber);">Unmapped Reasons Found — Quick Assign</strong>
+            <!-- Post-Import Unmapped Reasons Triage -->
+            <div id="unmappedTriage" class="hidden section-stack" style="padding:12px;border-radius:11px;background:var(--amber-soft);border:1px solid rgba(245,158,11,0.4);">
+              <strong style="font-size:12px;color:var(--amber);">Unmapped Reasons — Quick Assign</strong>
               <div id="unmappedTriageList" class="section-stack" style="gap:6px;"></div>
             </div>
-          </div>
 
-          <!-- Full JSON Backup & Restore -->
-          <div class="card section-stack">
-            <h3 class="card-title">Full JSON Backup & Device Transfer</h3>
-            <p class="card-sub">Move all Expenses, Credits, Mappings, Card Statement Dates, Email Offers & Perk Counters between Desktop and Mobile in 5 seconds.</p>
-            <div class="grid-2">
-              <button class="btn btn-primary" onclick="downloadFullBackup()">Download JSON Backup</button>
-              <label class="btn btn-secondary" style="cursor:pointer;">
-                Restore JSON Backup
-                <input type="file" accept=".json" class="hidden" onchange="restoreFullBackup(event)" />
-              </label>
-            </div>
             <div class="divider"></div>
+
+            <!-- Local Backup & Storage -->
             <div class="row-between">
-              <span class="card-sub" id="dbStorageSummary">0 Expenses · 0 Credits</span>
-              <button class="btn btn-danger btn-sm" onclick="confirmClearAllDB()">Clear Database</button>
+              <div>
+                <div style="font-size:12.5px;font-weight:700;">Local IndexedDB Backup</div>
+                <div class="card-sub" id="dbStorageSummary">0 Expenses · 0 Credits</div>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" onclick="confirmClearAllDB()">Clear DB</button>
+            </div>
+            <div class="grid-2">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="downloadFullBackup()">Export JSON Backup</button>
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                <input type="file" accept=".json" style="display:none;" onchange="restoreFullBackup(event)" />
+                Restore JSON Backup
+              </label>
             </div>
           </div>
 
@@ -1160,100 +1132,107 @@ table.data-table tr:hover td { background: var(--bg-hover); }
             <div class="row-between">
               <div>
                 <h3 class="card-title">Category & Reason Studio</h3>
-                <p class="card-sub"><span id="studioCatCnt">27</span> categories · <span id="studioRuleCnt">149</span> rules</p>
+                <p class="card-sub"><span id="studioCatCnt">27</span> categories · <span id="studioRuleCnt">149</span> auto-mapping rules</p>
               </div>
-              <button class="btn btn-secondary btn-sm" onclick="recalcAllExpenses()">Recalculate All</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="recalcAllExpenses()">Recalc All</button>
             </div>
+
             <div class="row">
-              <input type="text" id="studioNewReason" class="input" placeholder="Reason" />
-              <select id="studioNewCat" class="select" style="width:150px;"></select>
-              <button class="btn btn-primary btn-sm" onclick="addStudioRule()">Save</button>
+              <input type="text" id="studioAddCatInp" class="input" placeholder="Add new category..." />
+              <button type="button" class="btn btn-secondary btn-sm" onclick="addStudioCategory()">+ Cat</button>
             </div>
+
             <div class="row">
-              <input type="search" id="studioSearch" class="input" placeholder="Search 149+ rules..." oninput="renderStudioList()" />
-              <input type="text" id="studioAddCatInp" class="input" style="width:150px;" placeholder="+ New Cat" />
-              <button class="btn btn-emerald btn-sm" onclick="addStudioCategory()">+Cat</button>
+              <input type="text" id="studioNewReason" class="input" placeholder="Reason..." />
+              <select id="studioNewCat" class="select" style="max-width:155px;"></select>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addStudioRule()">Save</button>
             </div>
-            <div id="studioRulesList" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;"></div>
+
+            <input type="search" id="studioSearch" class="input" placeholder="Filter mapped rules..." oninput="renderStudioList()" />
+            <div id="studioRulesList" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;background:var(--bg-input);"></div>
           </div>
 
-          <!-- Webhook / SharePoint Sync Settings -->
-          <div class="card section-stack">
-            <h3 class="card-title">Optional SharePoint / Webhook Sync</h3>
-            <p class="card-sub">Leave blank for 100% offline mode. Supports Power Automate or Cloudflare Worker.</p>
-            <div>
-              <label class="label">Expense Webhook URL</label>
-              <input type="url" id="syncExpUrl" class="input font-mono" placeholder="https://..." />
+          <!-- Optional SharePoint / Webhook Sync -->
+          <div class="card section-stack" style="grid-column: 1 / -1;">
+            <div class="row-between" style="flex-wrap:wrap;">
+              <div>
+                <h3 class="card-title">Optional Webhook Sync (Power Automate / Cloudflare Worker)</h3>
+                <p class="card-sub">Leave URLs blank to stay 100% strictly offline on this device.</p>
+              </div>
+              <div class="row">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="copySamplePayload('expense')">Copy Expense JSON</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="copySamplePayload('credit')">Copy Credit JSON</button>
+              </div>
             </div>
-            <div>
-              <label class="label">Credit Webhook URL (Optional)</label>
-              <input type="url" id="syncCredUrl" class="input font-mono" placeholder="https://..." />
+            <div class="grid-2">
+              <div>
+                <label class="label" for="syncExpUrl">Expenses Webhook URL</label>
+                <input type="url" id="syncExpUrl" class="input" placeholder="https://..." />
+              </div>
+              <div>
+                <label class="label" for="syncCredUrl">Credits Webhook URL</label>
+                <input type="url" id="syncCredUrl" class="input" placeholder="https://..." />
+              </div>
             </div>
             <div class="grid-3">
               <div>
-                <label class="label">Passphrase</label>
-                <input type="password" id="syncKey" class="input" placeholder="x-api-key" />
+                <label class="label" for="syncKey">Passphrase / x-api-key</label>
+                <input type="password" id="syncKey" class="input" placeholder="Optional secret" />
               </div>
               <div>
-                <label class="label">Next Exp S No</label>
-                <input type="number" id="syncNextExpSno" class="input" />
+                <label class="label" for="syncNextExpSno">Next Expense S No</label>
+                <input type="number" id="syncNextExpSno" class="input" value="2103" />
               </div>
               <div>
-                <label class="label">Next Cred S No</label>
-                <input type="number" id="syncNextCredSno" class="input" />
+                <label class="label" for="syncNextCredSno">Next Credit S No</label>
+                <input type="number" id="syncNextCredSno" class="input" value="21" />
               </div>
             </div>
-            <div class="row-between" style="flex-wrap:wrap;">
-              <button class="btn btn-primary btn-sm" onclick="saveSyncSettings()">Save Sync Settings</button>
-              <div class="row">
-                <button class="btn btn-secondary btn-sm" onclick="copySamplePayload('expense')">Copy Exp JSON</button>
-                <button class="btn btn-secondary btn-sm" onclick="copySamplePayload('credit')">Copy Cred JSON</button>
-              </div>
-            </div>
+            <button type="button" class="btn btn-primary" onclick="saveSyncSettings()">Save Sync Settings</button>
           </div>
         </div>
       </section>
 
     </main>
   </div>
-
-  <!-- ==================== MOBILE BOTTOM NAV ==================== -->
-  <nav class="bottom-nav">
-    <button class="bnav-btn active" data-tab="add" onclick="switchTab('add')">
-      <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-      Add
-    </button>
-    <button class="bnav-btn" data-tab="history" onclick="switchTab('history')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z"/></svg>
-      History
-    </button>
-    <button class="bnav-btn" data-tab="analytics" onclick="switchTab('analytics')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></svg>
-      Analytics
-    </button>
-    <button class="bnav-btn" data-tab="cards" onclick="switchTab('cards')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z"/></svg>
-      Cards
-    </button>
-    <button class="bnav-btn" data-tab="data" onclick="switchTab('data')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 5.625c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"/></svg>
-      Data
-    </button>
-  </nav>
 </div>
+
+<!-- ==================== MOBILE BOTTOM NAV ==================== -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" data-tab="add" onclick="switchTab('add')">
+    <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+    <span>Add</span>
+  </button>
+  <button class="bnav-btn" data-tab="history" onclick="switchTab('history')">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z"/></svg>
+    <span>History</span>
+  </button>
+  <button class="bnav-btn" data-tab="analytics" onclick="switchTab('analytics')">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></svg>
+    <span>Analytics</span>
+  </button>
+  <button class="bnav-btn" data-tab="cards" onclick="switchTab('cards')">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z"/></svg>
+    <span>Cards</span>
+  </button>
+  <button class="bnav-btn" data-tab="data" onclick="switchTab('data')">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 5.625c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"/></svg>
+    <span>Data</span>
+  </button>
+</nav>
 
 <!-- ==================== MODALS & TOAST ==================== -->
-<div id="genericModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal()">
-  <div class="modal-panel" id="genericModalBody"></div>
+<div id="genericModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+  <div id="genericModalBody" class="modal-panel"></div>
 </div>
 
-<div id="confirmModal" class="modal-backdrop hidden">
+<div id="confirmModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeConfirm()">
   <div class="modal-panel" style="max-width:380px;">
-    <h3 class="card-title" id="confirmTitle">Confirm</h3>
-    <p class="card-sub mt-1" id="confirmMsg"></p>
+    <h3 id="confirmTitle" class="card-title">Confirm</h3>
+    <p id="confirmMsg" class="card-sub mt-1"></p>
     <div class="grid-2 mt-2">
-      <button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
-      <button class="btn btn-danger" id="confirmOkBtn">Confirm</button>
+      <button type="button" class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
+      <button type="button" id="confirmOkBtn" class="btn btn-danger">Confirm</button>
     </div>
   </div>
 </div>
@@ -1262,233 +1241,134 @@ table.data-table tr:hover td { background: var(--bg-hover); }
 
 <script>
 // =========================================================================
-// 1. CONSTANTS, 149 CANONICAL MAPPINGS & DEC 2026 9-CARD PROFILES
+// 1. SCHEMAS, 149 REASON->CATEGORY MAPPINGS, BANK RULES & 9 CARD PROFILES
 // =========================================================================
-const EXP_COLS = ["S No","Reason","Category","Paid By","Amount","Bank","Date","Time","My Share","Comments","Additional Notes","Month","Self Flag","Splitwise  Flag","Type of Card"];
-const CRED_COLS = ["S No","Reason","Category","Paid By","Amount","Bank","Date","Comments","Additional Notes","Month"];
-const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const PALETTE = ["#6366f1","#10b981","#f59e0b","#f43f5e","#0ea5e9","#8b5cf6","#14b8a6","#ec4899","#84cc16","#64748b"];
+const EXP_COLS = [
+  "S No", "Reason", "Category", "Paid By", "Amount", "Bank",
+  "Date", "Time", "My Share", "Comments", "Additional Notes",
+  "Month", "Self Flag", "Splitwise  Flag", "Type of Card"
+];
+const CRED_COLS = [
+  "S No", "Reason", "Category", "Paid By", "Amount", "Bank",
+  "Date", "Comments", "Additional Notes", "Month"
+];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const PALETTE = ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#0ea5e9", "#8b5cf6", "#ef4444", "#14b8a6", "#84cc16", "#64748b"];
 
 const DEFAULT_REASON_MAP = {
-  "Air Conditioner":"Home Appliances","Appliances":"Home Appliances","Iron Box":"Home Appliances",
-  "Education Loan":"Loan Repayment","Home Loan":"Loan Repayment","EL Interest":"Loan Interest",
-  "Bathroom Equipment":"Household","Cook":"Household","Kitchen Utensil":"Household","Maid":"Household",
-  "Maintenance":"Household","Rent":"Household","Rental Agreement":"Household","Repair":"Household","Washrooms Clean":"Household",
-  "Beverages":"Food","Breakfast":"Food","Butter Milk":"Food","Cake":"Food","Chicken":"Food","Chocolates":"Food",
-  "Coconut Water":"Food","Coffee":"Food","Curries":"Food","Dessert":"Food","Dinner":"Food","Drinks":"Food",
-  "Dry Fruits":"Food","Groceries":"Food","Juice":"Food","Lunch":"Food","Protein Bars":"Food","Snacks":"Food","Tea":"Food","Water":"Food",
-  "Credit Card":"Repayment","Splitwise Clearance":"Repayment",
-  "Box Cricket":"Entertainment","Cards":"Entertainment","Event":"Entertainment","Jatayu Entry":"Entertainment",
-  "Kayaking Package":"Entertainment","Match Tkts":"Entertainment","Movie Tkts":"Entertainment","Park Entry":"Entertainment",
-  "Pickle Ball":"Entertainment","Sports":"Entertainment","Tuft Painting":"Entertainment",
-  "BedWear":"Shopping","Clothes":"Shopping","Dhoti":"Shopping","Dhoti Towel":"Shopping","Dry Cleaning":"Shopping",
-  "Electronics":"Shopping","Footwear":"Shopping","Friends Purchase":"Shopping","Gadgets":"Shopping","Laptop":"Shopping",
-  "Phone":"Shopping","Shirts":"Shopping","Shopping":"Shopping","Souvenir":"Shopping","Spices":"Shopping",
-  "Mutual Fund":"Investment","Stocks":"Investment",
-  "Auto":"Travel","Auto & Bus":"Travel","Bike Ride":"Travel","Boating":"Travel","Bus":"Travel","Cab":"Travel",
-  "Cable Car":"Travel","Car Travel Fuel":"Travel","Flight Ticket":"Travel","Flight Tickets":"Travel","Metro":"Travel",
-  "Pickup":"Travel","Ropeway":"Travel","Train Tkts":"Travel","Vehicle":"Travel","Vehicle Rent":"Travel",
-  "Farm Stay":"Hotel","Hotel Room":"Hotel","Hotel Stay":"Hotel","Resort":"Hotel","Stay @ Varkhala":"Hotel",
-  "Darshan":"Gifting","Gift":"Gifting",
-  "Apple Music":"Subscription","Chat GPT":"Subscription","Google Gemini Pro":"Subscription","Hotstar":"Subscription",
-  "Money Control":"Subscription","Netflix":"Subscription","OTT":"Subscription","Savesage":"Subscription",
-  "Spotify":"Subscription","Swiggy One":"Subscription","Times Prime":"Subscription","Uber One":"Subscription","Zomato Gold":"Subscription",
-  "Bike Insurance":"Vehicle Expenses","Bike Maintenance":"Vehicle Expenses","Parking":"Vehicle Expenses","Petrol":"Vehicle Expenses","Puncture":"Vehicle Expenses",
-  "Cash":"Transfer","Self Transfer":"Transfer","Transfer":"Transfer",
-  "Airtel Broadband":"Utilities / Bills","Electricity Bill":"Utilities / Bills","Recharge":"Utilities / Bills",
-  "Dental":"Health & Fitness","Dental Products":"Health & Fitness","Doctor":"Health & Fitness",
-  "Gym Membership":"Health & Fitness","Medicines":"Health & Fitness","Protein Powder":"Health & Fitness",
-  "Betting":"Miscellaneous","Card Maintenance":"Miscellaneous","CC Activation":"Miscellaneous","Cloak Room":"Miscellaneous",
-  "Gift Card":"Miscellaneous","Income Tax":"Miscellaneous","Joining Fee":"Miscellaneous","Redemption":"Miscellaneous","Toilet":"Miscellaneous","Voucher":"Miscellaneous",
-  "Eye Glasses":"Personal Care","Facial":"Personal Care","Haircut":"Personal Care","Shampoo":"Personal Care",
-  "Fathers Function":"Family",
-  "Construction":"House Construction","Doors":"House Construction","Doors Hardware":"House Construction",
-  "Electricals":"House Construction","Fans":"House Construction","Interiors":"House Construction",
-  "Land Purchase":"House Construction","Land Registration":"House Construction","Mortgage":"House Construction","Windows":"House Construction",
-  "Exam":"Self Development","Mobile Repair":"Mobile","Term Insurance":"Insurance",
-  "Education Application":"Education","Ring":"Jewellery","Donation":"Donation"
+  "Donation": "Donation",
+  "Education Application": "Education",
+  "Box Cricket": "Entertainment", "Cards": "Entertainment", "Event": "Entertainment",
+  "Jatayu ENtry": "Entertainment", "Kayaking Package": "Entertainment", "Match Tkts": "Entertainment",
+  "Movie Tkts": "Entertainment", "Park Entry": "Entertainment", "Pickle Ball": "Entertainment",
+  "Sports": "Entertainment", "Tuft Painting": "Entertainment",
+  "Fathers Function": "Family",
+  "Beverages": "Food", "Breakfast": "Food", "Butter Milk": "Food", "Cake": "Food",
+  "Chicken": "Food", "Chocolates": "Food", "Coconut Water": "Food", "Coffee": "Food",
+  "Curries": "Food", "Dessert": "Food", "Dinner": "Food", "Drinks": "Food",
+  "Dry Fruits": "Food", "Groceries": "Food", "Juice": "Food", "Lunch": "Food",
+  "Protein Bars": "Food", "Snacks": "Food", "Tea": "Food", "Water": "Food",
+  "Darshan": "Gifting", "Gift": "Gifting",
+  "Dental": "Health & Fitness", "Dental Products": "Health & Fitness", "Doctor": "Health & Fitness",
+  "Gym Membership": "Health & Fitness", "Medicines": "Health & Fitness", "Protein Powder": "Health & Fitness",
+  "Air Conditioner": "Home Appliances", "Appliances": "Home Appliances", "Iron Box": "Home Appliances",
+  "Farm Stay": "Hotel", "Hotel Room": "Hotel", "Hotel Stay": "Hotel", "Resort": "Hotel", "Stay @ Varkhala": "Hotel",
+  "Construction": "House Construction", "Doors": "House Construction", "Doors Hardware": "House Construction",
+  "Electricals": "House Construction", "Fans": "House Construction", "Interiors": "House Construction",
+  "Land Purchase": "House Construction", "Land Registration": "House Construction",
+  "Mortgage": "House Construction", "Windows": "House Construction",
+  "Bathroom Equipment": "Household", "Cook": "Household", "Kitchen Utensil": "Household",
+  "Maid": "Household", "Maintenance": "Household", "Rent": "Household",
+  "Rental Agreement": "Household", "Repair": "Household", "Washrooms Clean": "Household",
+  "Term Insurance": "Insurance",
+  "Mutual Fund": "Investment", "Stocks": "Investment",
+  "Ring": "Jewellery",
+  "EL Interest": "Loan Interest",
+  "Education Loan": "Loan Repayment", "Home Loan": "Loan Repayment",
+  "Betting": "Miscellaneous", "Card Maintenance": "Miscellaneous", "CC Activation": "Miscellaneous",
+  "Cloak Room": "Miscellaneous", "Gift Card": "Miscellaneous", "Income Tax": "Miscellaneous",
+  "Joining Fee": "Miscellaneous", "Redemption": "Miscellaneous", "Toilet": "Miscellaneous", "Voucher": "Miscellaneous",
+  "Mobile Repair": "Mobile",
+  "Eye Glasses": "Personal Care", "Facial": "Personal Care", "Haircut": "Personal Care", "Shampoo": "Personal Care",
+  "Credit Card": "Repayment", "Splitwise Clearance": "Repayment",
+  "Exam": "Self Development",
+  "BedWear": "Shopping", "Clothes": "Shopping", "Dhoti": "Shopping", "Dhoti Towel": "Shopping",
+  "Dry Cleaning": "Shopping", "Electronics": "Shopping", "Footwear": "Shopping",
+  "Friends Purchase": "Shopping", "Gadgets": "Shopping", "Laptop": "Shopping",
+  "Phone": "Shopping", "Shirts": "Shopping", "Shopping": "Shopping", "Souvenir": "Shopping", "Spices": "Shopping",
+  "Apple Music": "Subscription", "Chat GPT": "Subscription", "Google Gemini Pro": "Subscription",
+  "Hotstar": "Subscription", "Money Control": "Subscription", "Netflix": "Subscription",
+  "OTT": "Subscription", "Savesage": "Subscription", "Spotify": "Subscription",
+  "Swiggy One": "Subscription", "Times Prime": "Subscription", "Uber One": "Subscription", "Zomato Gold": "Subscription",
+  "Cash": "Transfer", "Self Transfer": "Transfer", "Transfer": "Transfer",
+  "Auto": "Travel", "Auto & Bus": "Travel", "Bike Ride": "Travel", "Boating": "Travel",
+  "Bus": "Travel", "Cab": "Travel", "Cable Car": "Travel", "Car Travel Fuel": "Travel",
+  "Flight Ticket": "Travel", "Flight Tickets": "Travel", "Metro": "Travel",
+  "Pickup": "Travel", "Ropeway": "Travel", "Train Tkts": "Travel", "Vehicle": "Travel", "Vehicle Rent": "Travel",
+  "Airtel Broadband": "Utilities / Bills", "Electricity Bill": "Utilities / Bills", "Recharge": "Utilities / Bills",
+  "Bike Insurance": "Vehicle Expenses", "Bike Maintenance": "Vehicle Expenses",
+  "Parking": "Vehicle Expenses", "Petrol": "Vehicle Expenses", "Puncture": "Vehicle Expenses"
 };
 
+const QUICK_EXP_REASONS = [
+  "Lunch", "Dinner", "Groceries", "Auto", "Breakfast", "Train Tkts",
+  "Movie Tkts", "Credit Card", "Shopping", "Bike Ride", "Snacks", "Cab", "Petrol", "Mutual Fund"
+];
+
+const QUICK_FRIENDS = [
+  "Self", "Madhu", "Akhil", "Varshith", "Madastu", "Sujith",
+  "Samhitha", "Satish", "Sravan", "Sushma", "Nanna", "Deepak"
+];
+
+const PRELOADED_FRIENDS = [
+  "Self", "Madhu", "Akhil", "Varshith", "Madastu", "Sujith", "Samhitha", "Satish",
+  "Sravan", "Sushma", "Nanna", "Deepak", "Dheeraj", "Nagula", "Pramod", "Surya",
+  "Nishita", "Aniruddha", "Rohith", "Pendam", "Sachin", "Roopesh", "Bikka",
+  "Anuraag", "Prashanth", "Vatsav", "Krishna", "Rohen", "Sayali", "Shruti",
+  "Phani", "Sai Teja", "Vasu", "Sunny", "Chintu", "Ajay", "Anu",
+  "Vivekananda", "Manish", "Amma", "Office", "Accordion", "Stocks"
+];
+
+const DEFAULT_CRED_REASONS = ["Transfer", "Salary", "Dividend", "Reiumbursement", "Cashback", "Interest", "Refund", "Bonus"];
+const DEFAULT_CRED_CATS = ["Friends", "Company", "Stocks", "Bank", "Cashback", "Other"];
+const DEFAULT_CRED_BANKS = ["Axis Debit", "SBI Debit", "Andhra Bank", "Cash"];
+
 const DEFAULT_BANK_TYPE_MAP = {
-  "Axis Debit": ["Debit", "UPI"],
-  "Airtel Axis": ["UPI", "Card", "Credit"],
-  "Axis Select": ["EMI", "UPI"],
-  "HDFC Diners": ["EMI", "Interest", "GST @18%", "Processing Fee"],
+  "Axis Debit": ["UPI", "Debit"],
+  "Airtel Axis": ["UPI", "Credit", "Card"],
+  "Axis Select": ["UPI"],
+  "HDFC Diners": ["EMI", "Interest", "GST", "GST @18%", "Processing Fee"],
   "ICICI Sapphiro": ["Amex 6001", "MC 7009", "UPI"],
   "HSBC Live": ["10%", "1.50%", "0%"],
   "ICICI MMT": ["Rupay 4001", "Mastercard", "UPI"],
-  "HDFC PhonePe": ["10% PhonePe", "5% Online", "1% UPI", "0%"],
+  "HDFC PhonePe": ["10% PhonePe", "5% Online", "1% UPI", "UPI"],
   "SBI Debit": ["Debit", "UPI"],
-  "Meal Card": ["Amazon Pay", "Zomato GC"],
-  "Cash": ["Cash"],
-  "Andhra Bank": ["Debit", "UPI"],
-  "Education Loan": ["Loan"]
+  "Meal Card": ["Amazon Pay", "APay", "Zomato GC"],
+  "Cash": [],
+  "Axis Privilege": [],
+  "Andhra Bank": ["Andhra Bank"],
+  "Education Loan": []
 };
 
-const QUICK_EXP_REASONS = ["Lunch","Dinner","Breakfast","Groceries","Auto","Cab","Snacks","Movie Tkts","Petrol","Shopping"];
-const QUICK_FRIENDS = ["Self","Madhu","Akhil","Varshith","Madastu","Sujith","Samhitha","Satish","Sravan","Sushma","Nanna"];
-const PRELOADED_FRIENDS = ["Self","Madhu","Akhil","Varshith","Madastu","Sujith","Samhitha","Satish","Sravan","Sushma","Nanna","Deepak","Dheeraj","Nagula","Pramod","Surya","Nishita","Aniruddha","Rohith","Pendam","Roopesh","Anu","Chintu","Honey","Pravallica","Mridu","Shruti","Accordion","Stocks"];
-const DEFAULT_CRED_REASONS = ["Transfer","Salary","Reiumbursement","Dividend","Cashback","Interest","Refund"];
-const DEFAULT_CRED_CATS = ["Friends","Company","Stocks","Bank","Family","Self"];
-const DEFAULT_CRED_BANKS = ["Axis Debit","SBI Debit","Andhra Bank","Cash"];
-
 const DEFAULT_CARD_PROFILES = [
-  { id:"hsbc_live", bank:"HSBC Live", name:"HSBC Live+ Visa Infinite", kind:"credit", feeType:"Paid", feeLabel:"₹999+GST", waiverTarget:200000, showWaiver:true, statementDay:"", rpVal:1,
-    perks:[{id:"p1",label:"Domestic Lounge (1/6m)",max:2,period:"year"},{id:"p2",label:"Intl Lounge (Thriwe)",max:1,period:"year"},{id:"p3",label:"BMS/District BOGO",max:1,period:"month"}] },
-  { id:"hdfc_phonepe", bank:"HDFC PhonePe", name:"PhonePe HDFC Ultimo RuPay", kind:"credit", feeType:"LTF", feeLabel:"LTF", waiverTarget:200000, showWaiver:false, statementDay:"", rpVal:1,
-    perks:[{id:"p1",label:"Domestic Lounge (post ₹75K)",max:2,period:"quarter"},{id:"p2",label:"Fuel Surcharge Waiver",max:1,period:"month"}] },
-  { id:"airtel_axis", bank:"Airtel Axis", name:"Airtel Axis RuPay", kind:"credit", feeType:"Paid", feeLabel:"₹500+GST", waiverTarget:200000, showWaiver:true, statementDay:"", rpVal:1,
-    perks:[{id:"p1",label:"Zomato 10% (₹200, ₹499+)",max:1,period:"month"},{id:"p2",label:"Blinkit 10% (₹200, ₹499+)",max:1,period:"month"},{id:"p3",label:"District Movies (₹200, ₹499+)",max:1,period:"month"}] },
-  { id:"hdfc_diners", bank:"HDFC Diners", name:"HDFC Diners Club Privilege", kind:"credit", feeType:"LTF", feeLabel:"LTF", waiverTarget:300000, showWaiver:false, statementDay:"", rpVal:0.5,
-    perks:[{id:"p1",label:"BMS Weekend BOGO (₹250)",max:2,period:"month"},{id:"p2",label:"Dom Lounge (post ₹60K)",max:2,period:"quarter"},{id:"p3",label:"Intl Lounge (post ₹60K)",max:1,period:"quarter"}] },
-  { id:"axis_select", bank:"Axis Select", name:"Axis Select Visa Signature", kind:"credit", feeType:"LTF", feeLabel:"LTF", waiverTarget:300000, showWaiver:false, statementDay:"", rpVal:0.2,
-    perks:[{id:"p1",label:"District BOGO (₹250, ≥₹25K)",max:2,period:"month"},{id:"p2",label:"BigBasket ₹500 off (₹2.5K+)",max:1,period:"month"},{id:"p3",label:"Dom Lounge (≥₹50K 3M)",max:2,period:"quarter"},{id:"p4",label:"Intl PP Lounge",max:6,period:"year"}] },
-  { id:"icici_sapphiro", bank:"ICICI Sapphiro", name:"ICICI Sapphiro Dual (Amex & MC)", kind:"credit", feeType:"LTF", feeLabel:"LTF", waiverTarget:600000, showWaiver:false, statementDay:"", rpVal:0.25,
-    perks:[{id:"p1",label:"BMS BOGO Amex (₹500)",max:1,period:"month"},{id:"p2",label:"BMS BOGO MC (₹500)",max:1,period:"month"},{id:"p3",label:"Dom Lounge (≥₹75K Qtr)",max:4,period:"quarter"},{id:"p4",label:"Intl PP Lounge",max:2,period:"year"}] },
-  { id:"icici_mmt", bank:"ICICI MMT", name:"ICICI MakeMyTrip Dual", kind:"credit", feeType:"FYF", feeLabel:"FYF (₹999)", waiverTarget:300000, showWaiver:true, statementDay:"", rpVal:1,
-    perks:[{id:"p1",label:"BMS 25% off (₹150, ≥₹25K)",max:2,period:"month"},{id:"p2",label:"Dom Lounge (≥₹75K Qtr)",max:2,period:"quarter"},{id:"p3",label:"Intl Lounge (0% Forex)",max:1,period:"year"}] },
+  { id:"hsbc_live", bank:"HSBC Live", name:"HSBC Live+", kind:"credit", feeType:"Paid", feeLabel:"Paid ₹999+GST", waiverTarget:200000, showWaiver:true, statementDay:"", rpVal:1,
+    perks:[{id:"p1",label:"Domestic Lounge (2/yr)",max:2,period:"year"},{id:"p2",label:"Intl Lounge (1/yr, Thriwe)",max:1,period:"year"},{id:"p3",label:"BOGO Movies (BMS/District)",max:2,period:"month"}] },
+  { id:"hdfc_phonepe", bank:"HDFC PhonePe", name:"PhonePe HDFC Ultimo", kind:"credit", feeType:"LTF", feeLabel:"LTF", waiverTarget:200000, showWaiver:false, statementDay:"", rpVal:1,
+    perks:[{id:"p1",label:"Domestic Lounge (2/qtr post ₹75K)",max:2,period:"quarter"}] },
+  { id:"airtel_axis", bank:"Airtel Axis", name:"Airtel Axis Bank", kind:"credit", feeType:"Paid", feeLabel:"Paid ₹500+GST", waiverTarget:200000, showWaiver:true, statementDay:"", rpVal:1,
+    perks:[{id:"p1",label:"Zomato 10% Coupon (₹200/mo)",max:1,period:"month"},{id:"p2",label:"Blinkit 10% Coupon (₹200/mo)",max:1,period:"month"},{id:"p3",label:"District Movies 10% (₹200/mo)",max:1,period:"month"}] },
+  { id:"hdfc_diners", bank:"HDFC Diners", name:"HDFC Diners Privilege", kind:"credit", feeType:"LTF", feeLabel:"LTF", waiverTarget:300000, showWaiver:false, statementDay:"", rpVal:0.5,
+    perks:[{id:"p1",label:"BMS Weekend BOGO (≤₹250, 2×/mo)",max:2,period:"month"},{id:"p2",label:"SmartBuy Dom Lounge (2/qtr)",max:2,period:"quarter"},{id:"p3",label:"SmartBuy Intl Lounge (1/qtr)",max:1,period:"quarter"}] },
+  { id:"axis_select", bank:"Axis Select", name:"Axis Bank Select", kind:"credit", feeType:"LTF", feeLabel:"LTF", waiverTarget:300000, showWaiver:false, statementDay:"", rpVal:0.2,
+    perks:[{id:"p1",label:"District BOGO (≤₹250, 2×/mo)",max:2,period:"month"},{id:"p2",label:"BigBasket ₹500 off (on ₹2.5k)",max:1,period:"month"},{id:"p3",label:"Dom Lounge (2/qtr, post ₹50K)",max:2,period:"quarter"},{id:"p4",label:"Intl Priority Pass (6/yr)",max:6,period:"year"}] },
+  { id:"icici_sapphiro", bank:"ICICI Sapphiro", name:"ICICI Sapphiro (Dual)", kind:"credit", feeType:"LTF", feeLabel:"LTF", waiverTarget:600000, showWaiver:false, statementDay:"", rpVal:0.25,
+    perks:[{id:"p1",label:"BMS BOGO (≤₹500, 2×/mo)",max:2,period:"month"},{id:"p2",label:"Dom Lounge (4/qtr, post ₹75K)",max:4,period:"quarter"},{id:"p3",label:"Intl Lounge PP (2/yr)",max:2,period:"year"},{id:"p4",label:"Golf Rounds (max 4/mo)",max:4,period:"month"}] },
+  { id:"icici_mmt", bank:"ICICI MMT", name:"ICICI MakeMyTrip", kind:"credit", feeType:"FYF", feeLabel:"FYF (₹3L Waiver)", waiverTarget:300000, showWaiver:true, statementDay:"", rpVal:1,
+    perks:[{id:"p1",label:"BMS 25% off (≤₹150, 2×/mo)",max:2,period:"month"},{id:"p2",label:"Dom Lounge (2/qtr, post ₹75K)",max:2,period:"quarter"},{id:"p3",label:"Intl Lounge PP (1/yr)",max:1,period:"year"}] },
   { id:"axis_debit", bank:"Axis Debit", name:"Axis Priority MasterCard Debit", kind:"debit", feeType:"Debit", feeLabel:"Priority", waiverTarget:0, showWaiver:false, statementDay:"", rpVal:0,
-    perks:[{id:"p1",label:"BMS 25% off (₹350, ≥₹10K)",max:1,period:"month"},{id:"p2",label:"Dom Lounge (≥₹10K 3M)",max:2,period:"quarter"},{id:"p3",label:"Intl Lounge (≥₹10K 3M)",max:2,period:"year"}] },
+    perks:[{id:"p1",label:"BMS 25% off (≤₹350, 1×/mo)",max:1,period:"month"},{id:"p2",label:"Dom Lounge (2/qtr, post ₹10K)",max:2,period:"quarter"},{id:"p3",label:"Intl Lounge (2/yr, post ₹10K)",max:2,period:"year"}] },
   { id:"sbi_debit", bank:"SBI Debit", name:"SBI RuPay Global Debit", kind:"debit", feeType:"Debit", feeLabel:"Standard", waiverTarget:0, showWaiver:false, statementDay:"", rpVal:0.25,
     perks:[{id:"p1",label:"₹1L Monthly Milestone (+1k RP)",max:1,period:"month"},{id:"p2",label:"2X Birthday Month Bonus",max:1,period:"year"}] }
-];
-const QUICK_FRIENDS = ["Self","Madhu","Akhil","Varshith","Madastu","Sujith"];
-const PRELOADED_FRIENDS = ["Self","Madhu","Akhil","Varshith","Madastu","Sujith","Samhitha","Satish","Sravan","Sushma","Nanna","Deepak","Dheeraj","Nagula","Pramod","Surya","Nishita","Aniruddha","Rohith","Pendam","Roopesh","Anu","Chintu","Honey","Pravallica","Mridu","Shruti","Accordion","Stocks"];
-const DEFAULT_CRED_REASONS = ["Transfer","Salary","Reiumbursement","Dividend","Cashback","Interest","Refund"];
-const DEFAULT_CRED_CATS = ["Friends","Company","Investment","Bank","Family","Other"];
-const CRED_BANKS = ["Axis Debit","SBI Debit","Cash"];
-
-const DEFAULT_CARD_PROFILES = [
-  {
-    id:"hsbc_live", bank:"HSBC Live", name:"HSBC Live+ Visa Infinite", kind:"credit", fee:"₹999",
-    statementDay:"", anniversaryMonth:"",
-    goals:[
-      { id:"g1", title:"10% Cashback Cap (₹1,200 max CB)", target:12000, cycle:"month", categories:["Food","Shopping","Utilities / Bills"], excludeTypes:["EMI"], excludeCats:["Vehicle Expenses","Household"] },
-      { id:"g2", title:"Annual Fee Waiver", target:200000, cycle:"annual", categories:[], excludeTypes:[], excludeCats:[] },
-      { id:"g3", title:"Contactless Fuel CB (₹250)", target:10000, cycle:"quarter", categories:["Vehicle Expenses"], excludeTypes:[], excludeCats:[] }
-    ],
-    perks:[
-      { id:"p1", label:"Domestic Lounge (1/6m)", max:2, period:"year" },
-      { id:"p2", label:"Intl Lounge", max:1, period:"year" },
-      { id:"p3", label:"BMS/District BOGO", max:1, period:"month" },
-      { id:"p4", label:"District Play 50% off", max:3, period:"year" }
-    ],
-    note:"10% on Dining, Food, Groceries & Shopping (excl. Amazon/Flipkart/Myntra), Utilities."
-  },
-  {
-    id:"hdfc_phonepe", bank:"HDFC PhonePe", name:"PhonePe HDFC Ultimo RuPay", kind:"credit", fee:"LTF",
-    statementDay:"", anniversaryMonth:"",
-    goals:[
-      { id:"g1", title:"10% PhonePe Bills & Travel Cap (1k RP)", target:10000, cycle:"month", categories:["Utilities / Bills","Travel"], excludeTypes:[], excludeCats:[] },
-      { id:"g2", title:"5% Top Online Brands Cap (500 RP)", target:10000, cycle:"month", categories:["Shopping","Food"], excludeTypes:[], excludeCats:[] },
-      { id:"g3", title:"Domestic Lounge Unlock (2/qtr next)", target:75000, cycle:"quarter", categories:[], excludeTypes:["EMI"], excludeCats:[] }
-    ],
-    perks:[
-      { id:"p1", label:"Domestic Lounge", max:2, period:"quarter" },
-      { id:"p2", label:"1% UPI Scan & Pay (500 RP/mo)", max:1, period:"month" }
-    ],
-    note:"Excludes EMI for lounge milestone."
-  },
-  {
-    id:"airtel_axis", bank:"Airtel Axis", name:"Airtel Axis RuPay", kind:"credit", fee:"₹500+GST",
-    statementDay:"", anniversaryMonth:"",
-    goals:[
-      { id:"g1", title:"Dynamic Base Spend Target", target:15000, cycle:"billing", categories:[], excludeTypes:[], excludeCats:[] },
-      { id:"g2", title:"Annual Fee Waiver", target:200000, cycle:"annual", categories:[], excludeTypes:[], excludeCats:["Household"] }
-    ],
-    perks:[
-      { id:"p1", label:"Airtel 25% & Utility 10% (Thanks App)", max:1, period:"month" },
-      { id:"p2", label:"Zomato/Blinkit/District 10%", max:1, period:"month" }
-    ],
-    note:"Since Apr 2026: Airtel 25% capped at 2× base CB, Utilities 10% at 1× base CB. Lounge discontinued."
-  },
-  {
-    id:"hdfc_diners", bank:"HDFC Diners", name:"HDFC Diners Club Privilege", kind:"credit", fee:"LTF",
-    statementDay:"", anniversaryMonth:"",
-    goals:[
-      { id:"g1", title:"Quarterly Milestone (₹1,500 Voucher)", target:150000, cycle:"quarter", categories:[], excludeTypes:[], excludeCats:[] },
-      { id:"g2", title:"Lounge Unlock (2 Dom + 1 Intl)", target:60000, cycle:"quarter", categories:[], excludeTypes:[], excludeCats:[] },
-      { id:"g3", title:"5X Swiggy/Zomato Cap (2.5k RP)", target:31250, cycle:"month", categories:["Food"], excludeTypes:[], excludeCats:[] }
-    ],
-    perks:[
-      { id:"p1", label:"BMS Weekend BOGO (₹250)", max:2, period:"month" },
-      { id:"p2", label:"Domestic Lounge", max:2, period:"quarter" },
-      { id:"p3", label:"Intl Lounge", max:1, period:"quarter" }
-    ],
-    note:"Lounge unlock based on previous quarter ₹60k spend."
-  },
-  {
-    id:"axis_select", bank:"Axis Select", name:"Axis Select Visa Signature", kind:"credit", fee:"LTF",
-    statementDay:"", anniversaryMonth:"",
-    goals:[
-      { id:"g1", title:"Annual Milestone (5k RP + PP)", target:300000, cycle:"annual", categories:[], excludeTypes:[], excludeCats:[] },
-      { id:"g2", title:"Domestic Lounge Unlock (Prev 3M)", target:50000, cycle:"prev3m", categories:[], excludeTypes:[], excludeCats:[] },
-      { id:"g3", title:"2X Offline Retail Cap", target:20000, cycle:"month", categories:["Shopping"], excludeTypes:[], excludeCats:[] }
-    ],
-    perks:[
-      { id:"p1", label:"BigBasket ₹500 off (min ₹3k)", max:1, period:"month" },
-      { id:"p2", label:"Swiggy ₹200 off (min ₹1k)", max:2, period:"month" },
-      { id:"p3", label:"Domestic Lounge", max:2, period:"quarter" },
-      { id:"p4", label:"Intl Priority Pass", max:6, period:"year" }
-    ],
-    note:"+6 Priority Pass visits unlocked at ₹3L annual spend."
-  },
-  {
-    id:"icici_sapphiro", bank:"ICICI Sapphiro", name:"ICICI Sapphiro Dual (Amex & MC)", kind:"credit", fee:"LTF",
-    statementDay:"", anniversaryMonth:"",
-    goals:[
-      { id:"g1", title:"BMS BOGO Eligibility (26th–25th Qtr)", target:25000, cycle:"icici_qtr", categories:[], excludeTypes:[], excludeCats:[] },
-      { id:"g2", title:"Domestic Lounge Unlock (4/qtr)", target:75000, cycle:"icici_qtr", categories:[], excludeTypes:[], excludeCats:[] },
-      { id:"g3", title:"Annual Milestone (4k RP)", target:400000, cycle:"annual", categories:[], excludeTypes:[], excludeCats:[] }
-    ],
-    perks:[
-      { id:"p1", label:"BMS BOGO Amex (₹500)", max:2, period:"month" },
-      { id:"p2", label:"BMS BOGO MC (₹500)", max:1, period:"month" },
-      { id:"p3", label:"Domestic Lounge", max:4, period:"quarter" },
-      { id:"p4", label:"Intl Priority Pass", max:2, period:"year" }
-    ],
-    note:"ICICI spends quarter runs 26th to 25th; unlocks next quarter perks."
-  },
-  {
-    id:"icici_mmt", bank:"ICICI MMT", name:"ICICI MakeMyTrip Dual", kind:"credit", fee:"₹999+GST",
-    statementDay:"", anniversaryMonth:"",
-    goals:[
-      { id:"g1", title:"BMS 25% Off Eligibility (26th–25th)", target:25000, cycle:"icici_qtr", categories:[], excludeTypes:[], excludeCats:[] },
-      { id:"g2", title:"Domestic Lounge Unlock (2/qtr)", target:75000, cycle:"icici_qtr", categories:[], excludeTypes:[], excludeCats:[] },
-      { id:"g3", title:"Annual Fee Waiver", target:300000, cycle:"annual", categories:[], excludeTypes:[], excludeCats:[] }
-    ],
-    perks:[
-      { id:"p1", label:"BMS 25% off (up to ₹150)", max:2, period:"month" },
-      { id:"p2", label:"Domestic Lounge", max:2, period:"quarter" },
-      { id:"p3", label:"Intl Lounge", max:1, period:"year" }
-    ],
-    note:"0% Forex Markup on international spends."
-  },
-  {
-    id:"axis_debit", bank:"Axis Debit", name:"Axis Priority MasterCard Debit", kind:"debit", fee:"Priority",
-    statementDay:"", anniversaryMonth:"",
-    goals:[
-      { id:"g1", title:"Lounge & BMS Eligibility (Prev 3M POS/Online)", target:10000, cycle:"prev3m", categories:[], excludeTypes:["UPI"], excludeCats:["Transfer","Repayment"] }
-    ],
-    perks:[
-      { id:"p1", label:"BMS 25% off (up to ₹350)", max:1, period:"month" },
-      { id:"p2", label:"Domestic Lounge", max:2, period:"quarter" },
-      { id:"p3", label:"Intl Lounge", max:2, period:"year" }
-    ],
-    note:"Excl. UPI, Wallet, CC Bills, Cash from Oct 2026. EDGE Rewards discontinued Sep 2026."
-  },
-  {
-    id:"sbi_debit", bank:"SBI Debit", name:"SBI RuPay Global Debit", kind:"debit", fee:"Standard",
-    statementDay:"", anniversaryMonth:"",
-    goals:[
-      { id:"g1", title:"Monthly 1,000 RP Milestone (PoS & E-comm)", target:100000, cycle:"month", categories:[], excludeTypes:["UPI"], excludeCats:["Transfer","Repayment"] }
-    ],
-    perks:[
-      { id:"p1", label:"2 RP/₹200 Base (₹0.25/RP)", max:1, period:"month" },
-      { id:"p2", label:"2X Birthday & Intl Spends", max:1, period:"year" }
-    ],
-    note:"Excl. UPI/Transfers. Per-txn cap 1,000 RP, Monthly cap 10,000 RP."
-  }
 ];
 
 // =========================================================================
@@ -1599,6 +1479,10 @@ async function init() {
     metaRows.forEach(m => { if (m.key in meta) meta[m.key] = m.value; });
     meta.reasonCategoryMap = { ...DEFAULT_REASON_MAP, ...meta.reasonCategoryMap };
     meta.categories = Array.from(new Set([...Object.values(meta.reasonCategoryMap), ...(meta.categories || [])])).sort();
+    meta.cardProfiles = DEFAULT_CARD_PROFILES.map(def => {
+      const saved = (meta.cardProfiles || []).find(p => p.id === def.id) || {};
+      return { ...def, statementDay: saved.statementDay ?? def.statementDay, waiverTarget: saved.waiverTarget ?? def.waiverTarget, showWaiver: saved.showWaiver ?? def.showWaiver };
+    });
   } catch (e) { console.error("Init DB error:", e); }
 
   sortRecords();
@@ -1834,6 +1718,321 @@ function updateExpRewardWarning() {
   if (msg) { box.textContent = msg; box.classList.remove("hidden"); }
   else box.classList.add("hidden");
 }
+
+function populateAllCategorySelects() {
+  const opts = meta.categories.map(c => `<option value="${escAttr(c)}">${esc(c)}</option>`).join("");
+  const inlineSel = document.getElementById("expInlineCatSelect");
+  if (inlineSel) {
+    const prev = inlineSel.value;
+    inlineSel.innerHTML = opts + `<option value="__NEW__">+ Add New Category...</option>`;
+    if (prev && (meta.categories.includes(prev) || prev === "__NEW__")) inlineSel.value = prev;
+  }
+  const stSel = document.getElementById("studioNewCat");
+  if (stSel) stSel.innerHTML = opts;
+}
+
+function onExpAmountInput() {
+  if (expForm.splitMode !== "custom") recalcExpShare();
+  updateExpFx();
+}
+
+function recalcExpShare() {
+  const amt = parseFloat(document.getElementById("expAmount").value);
+  const inp = document.getElementById("expMyShare");
+  if (isNaN(amt)) { inp.value = ""; return; }
+  if (expForm.splitMode === "full") inp.value = amt;
+  else if (expForm.splitMode === "2") inp.value = Math.round((amt / 2) * 100) / 100;
+  else if (expForm.splitMode === "3") inp.value = Math.round((amt / 3) * 100) / 100;
+  else if (expForm.splitMode === "4") inp.value = Math.round((amt / 4) * 100) / 100;
+  else if (expForm.splitMode === "0") inp.value = 0;
+}
+
+function applyExpSplit(mode) {
+  expForm.splitMode = mode;
+  document.querySelectorAll(".exp-split-chip").forEach(b => b.classList.toggle("active", b.dataset.split === mode));
+  const badge = document.getElementById("expShareBadge");
+  const syncBtn = document.getElementById("btnSyncFull");
+  if (mode === "custom") {
+    badge.textContent = "Custom";
+    syncBtn.classList.remove("hidden");
+    document.getElementById("expMyShare").focus();
+  } else {
+    badge.textContent = mode === "full" ? "Auto" : (mode === "0" ? "₹0" : `÷${mode}`);
+    syncBtn.classList.toggle("hidden", mode === "full");
+    recalcExpShare();
+  }
+  updateExpFx();
+}
+
+function onExpShareManual() {
+  if (expForm.splitMode !== "custom") {
+    expForm.splitMode = "custom";
+    document.querySelectorAll(".exp-split-chip").forEach(b => b.classList.toggle("active", b.dataset.split === "custom"));
+    document.getElementById("expShareBadge").textContent = "Custom";
+    document.getElementById("btnSyncFull").classList.remove("hidden");
+  }
+  updateExpFx();
+}
+
+function evalExpShareMath() {
+  const inp = document.getElementById("expMyShare");
+  const raw = inp.value.trim();
+  if (!raw) { updateExpFx(); return; }
+  const amt = parseFloat(document.getElementById("expAmount").value) || 0;
+  let res = null;
+  if (/^\d+(\.\d+)?%$/.test(raw)) res = (amt * parseFloat(raw.slice(0, -1))) / 100;
+  else if (/^[\d.\s+\-*/()]+$/.test(raw)) {
+    try { const v = Function(`"use strict"; return (${raw})`)(); if (typeof v === "number" && isFinite(v)) res = v; } catch {}
+  }
+  if (res !== null) inp.value = Math.round(res * 100) / 100;
+  updateExpFx();
+}
+
+function pickExpReason(r) {
+  document.getElementById("expReason").value = r;
+  document.getElementById("acExpReason").classList.add("hidden");
+  expForm.overrideCat = false;
+  updateExpFx();
+}
+
+function onExpReasonInput() {
+  expForm.overrideCat = false;
+  updateExpFx();
+  showExpReasonAC();
+}
+
+function openExpCatOverride() {
+  expForm.overrideCat = true;
+  document.getElementById("expNewCatRow").classList.add("hidden");
+  document.getElementById("btnSaveExpMap").classList.remove("hidden");
+  updateExpFx();
+}
+function closeExpCatOverride() {
+  expForm.overrideCat = false;
+  document.getElementById("expNewCatRow").classList.add("hidden");
+  updateExpFx();
+}
+function onExpInlineCatChange() {
+  const isNew = document.getElementById("expInlineCatSelect").value === "__NEW__";
+  document.getElementById("expNewCatRow").classList.toggle("hidden", !isNew);
+  document.getElementById("btnSaveExpMap").classList.toggle("hidden", isNew);
+  if (isNew) document.getElementById("expNewCatInput").focus();
+}
+async function saveExpInlineMap() {
+  const r = canonicalReason(document.getElementById("expReason").value);
+  const c = document.getElementById("expInlineCatSelect").value;
+  if (!r || !c || c === "__NEW__") return;
+  meta.reasonCategoryMap[r] = c;
+  await saveMetaKey("reasonCategoryMap");
+  expForm.overrideCat = false;
+  rebuildACIndices();
+  renderStudioList();
+  updateExpFx();
+  showToast(`Mapped "${r}" → ${c}`);
+}
+async function createAndLinkExpCat() {
+  const r = canonicalReason(document.getElementById("expReason").value);
+  const nc = document.getElementById("expNewCatInput").value.trim();
+  if (!nc) return showToast("Enter category name");
+  if (!meta.categories.includes(nc)) {
+    meta.categories.push(nc);
+    meta.categories.sort();
+    await saveMetaKey("categories");
+    populateAllCategorySelects();
+  }
+  if (r) {
+    meta.reasonCategoryMap[r] = nc;
+    await saveMetaKey("reasonCategoryMap");
+  }
+  document.getElementById("expNewCatInput").value = "";
+  document.getElementById("expNewCatRow").classList.add("hidden");
+  document.getElementById("btnSaveExpMap").classList.remove("hidden");
+  document.getElementById("expInlineCatSelect").value = nc;
+  expForm.overrideCat = false;
+  rebuildACIndices();
+  renderStudioList();
+  updateExpFx();
+  showToast(`Created "${nc}" & linked`);
+}
+
+function pickExpPaidBy(p) {
+  document.getElementById("expPaidBy").value = p;
+  document.getElementById("acExpPaidBy").classList.add("hidden");
+  applyExpPaidBy(p);
+}
+function onExpPaidByInput() {
+  const p = document.getElementById("expPaidBy").value.trim() || "Self";
+  applyExpPaidBy(p);
+  showExpPaidByAC();
+}
+function applyExpPaidBy(person) {
+  const wasSelf = expForm.paidBy.toLowerCase() === "self";
+  const isSelf = person.toLowerCase() === "self";
+  expForm.paidBy = person;
+  if (wasSelf && !isSelf) {
+    if (expForm.bank) lastSelfBank = expForm.bank;
+    expForm.bank = ""; expForm.cardType = ""; expForm.customCard = false;
+    document.getElementById("expBankNote").textContent = "Cleared (Friend paid)";
+  } else if (!wasSelf && isSelf) {
+    expForm.bank = lastSelfBank || "Axis Debit";
+    document.getElementById("expBankNote").textContent = "";
+  }
+  renderExpPaidByChips();
+  renderExpBankChips();
+  renderExpCardTypeChips();
+  updateExpFx();
+  updateExpRewardWarning();
+}
+
+function toggleEmiFields() {
+  document.getElementById("emiFields").classList.toggle("hidden", !document.getElementById("chkEmiBundle").checked);
+  updateEmiGst();
+}
+function updateEmiGst() {
+  const intr = parseFloat(document.getElementById("emiInterest").value) || 0;
+  document.getElementById("emiGstVal").textContent = `₹${Math.round(intr * 0.18)}`;
+}
+
+function minsTo12h(totalMins) {
+  const w = ((totalMins % 1440) + 1440) % 1440;
+  let h = Math.floor(w / 60);
+  const m = w % 60;
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${h}:${String(m).padStart(2, "0")} ${ap}`;
+}
+function populate15MinSlots() {
+  const sel = document.getElementById("expTime15");
+  let html = "";
+  for (let m = 0; m < 1440; m += 15) html += `<option value="${m}">${minsTo12h(m)}</option>`;
+  sel.innerHTML = html;
+}
+function resetExpDateTime() {
+  const now = new Date();
+  let rounded = Math.round((now.getHours() * 60 + now.getMinutes()) / 15) * 15;
+  const dt = new Date(now);
+  if (rounded >= 1440) { rounded = 0; dt.setDate(dt.getDate() + 1); }
+  document.getElementById("expDate").value = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+  document.getElementById("expTime15").value = String(rounded);
+  document.getElementById("expTimeExact").value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  updateExpFx();
+}
+function stepTime15(delta) {
+  const sel = document.getElementById("expTime15");
+  const cur = parseInt(sel.value, 10) || 0;
+  sel.value = String(((cur + delta) % 1440 + 1440) % 1440);
+  updateExpFx();
+}
+function toggleExactTime() {
+  const exact = document.getElementById("chkExactTime").checked;
+  document.getElementById("time15Wrap").classList.toggle("hidden", exact);
+  document.getElementById("timeExactWrap").classList.toggle("hidden", !exact);
+  updateExpFx();
+}
+function getExpDateTime() {
+  const iso = document.getElementById("expDate").value;
+  const dStr = isoToDDMMYYYY(iso);
+  const mStr = formulateMonth(dStr);
+  let tStr = "";
+  if (document.getElementById("chkExactTime").checked) {
+    const v = document.getElementById("expTimeExact").value;
+    if (v) {
+      const [h, m] = v.split(":").map(Number);
+      tStr = minsTo12h(h * 60 + m);
+    }
+  } else {
+    tStr = minsTo12h(parseInt(document.getElementById("expTime15").value, 10) || 0);
+  }
+  return { dStr, tStr, mStr };
+}
+
+function setSwFlag(val) {
+  expForm.splitwise = val;
+  document.querySelectorAll(".sw-chip").forEach(b => b.classList.toggle("active", b.dataset.sw === String(val)));
+}
+
+function updateExpFx() {
+  const reason = document.getElementById("expReason").value.trim();
+  const cat = lookupCat(reason);
+  const { mStr } = getExpDateTime();
+  const amt = parseFloat(document.getElementById("expAmount").value) || 0;
+  const shareRaw = document.getElementById("expMyShare").value.trim();
+  const shareNum = shareRaw === "" ? "" : Number(shareRaw);
+  const selfFlag = (shareNum === "" || isNaN(shareNum) || Math.abs(shareNum - amt) > 0.009) ? 1 : 0;
+
+  document.getElementById("fxExpSno").textContent = meta.syncConfig.nextExpSno;
+  document.getElementById("fxExpCat").textContent = cat || (reason ? "Unmapped" : "--");
+  document.getElementById("fxExpMonth").textContent = mStr || "--";
+  document.getElementById("fxExpSelf").textContent = String(selfFlag);
+
+  const helper = document.getElementById("expSplitHelper");
+  const paidBy = document.getElementById("expPaidBy").value.trim() || "Self";
+  if (amt > 0 && shareNum !== "" && !isNaN(shareNum)) {
+    if (paidBy.toLowerCase() === "self" && shareNum < amt) helper.textContent = `Others owe you: ${fmtINR(amt - shareNum)}`;
+    else if (paidBy.toLowerCase() !== "self" && shareNum > 0) helper.textContent = `You owe ${paidBy}: ${fmtINR(shareNum)}`;
+    else helper.textContent = "Supports inline math: 900/4, 150+75, 25%";
+  } else {
+    helper.textContent = "Supports inline math: 900/4, 150+75, 25%";
+  }
+
+  const banner = document.getElementById("expAutoCatBanner");
+  const unmapped = document.getElementById("expUnmappedBox");
+  const cancelBtn = document.getElementById("btnCancelCatOverride");
+  if (!reason) {
+    banner.classList.add("hidden"); unmapped.classList.add("hidden"); return;
+  }
+  if (cat && !expForm.overrideCat) {
+    document.getElementById("expAutoCatText").textContent = cat;
+    banner.classList.remove("hidden"); unmapped.classList.add("hidden");
+  } else {
+    banner.classList.add("hidden"); unmapped.classList.remove("hidden");
+    document.getElementById("expUnmappedTitle").textContent = cat ? `Change Category for "${reason}"` : `New Reason detected — Map "${reason}"`;
+    cancelBtn.classList.toggle("hidden", !cat);
+    const sel = document.getElementById("expInlineCatSelect");
+    if (cat && sel.value !== "__NEW__") sel.value = cat;
+  }
+}
+
+function updateCredFx() {
+  const dStr = isoToDDMMYYYY(document.getElementById("credDate").value);
+  document.getElementById("fxCredSno").textContent = meta.syncConfig.nextCredSno;
+  document.getElementById("fxCredMonth").textContent = formulateMonth(dStr) || "--";
+}
+
+function rankAC(items, query, limit = 12) {
+  const q = (query || "").trim().toLowerCase();
+  if (!q) return items.slice(0, limit);
+  const pre = [], word = [], sub = [];
+  for (const x of items) {
+    const v = x.v.toLowerCase();
+    if (v.startsWith(q)) pre.push(x);
+    else if (v.includes(" " + q)) word.push(x);
+    else if (v.includes(q)) sub.push(x);
+  }
+  return [...pre, ...word, ...sub].slice(0, limit);
+}
+
+function hideACDelayed(id) {
+  setTimeout(() => document.getElementById(id)?.classList.add("hidden"), 160);
+}
+
+function showExpReasonAC() {
+  const items = rankAC(acIdx.reasons, document.getElementById("expReason").value);
+  const box = document.getElementById("acExpReason");
+  if (!items.length) return box.classList.add("hidden");
+  box.innerHTML = items.map(x => `<div class="ac-item" onpointerdown="event.preventDefault();pickExpReason('${escAttr(x.v)}');">
+    <span><strong>${esc(x.v)}</strong> ${x.cnt ? `<span class="text-muted" style="font-size:11px;">${x.cnt}×</span>` : ""}</span>
+    <span class="badge">${esc(x.cat)}</span>
+  </div>`).join("");
+  box.classList.remove("hidden");
+}
+
+function showExpPaidByAC() {
+  const items = rankAC(acIdx.friends, document.getElementById("expPaidBy").value);
+  const box = document.getElementById("acExpPaidBy");
+  if (!items.length) return box.classList.add("hidden");
+  box.innerHTML = items.map(x => `<div class="ac-item" onpointerdown="event.preventDefault();pickExpPaidBy('${escAttr(x.v)}');">
+    <strong>${esc(x.v)}</strong>${x.cnt ? `<span class="text-muted" style="font-size:11px;">${x.cnt}×</span>` : ""}
   </div>`).join("");
   box.classList.remove("hidden");
 }
@@ -1929,6 +2128,7 @@ async function saveExpense() {
   updateCountsUI();
   renderRecentPanel();
   populateSyncUI();
+  renderQuickAddRouter();
 
   // Reset form
   document.getElementById("expAmount").value = "";
@@ -2094,6 +2294,7 @@ function getWindow(kind, refIso, stmtDay) {
 }
 
 function getCardTxns(bank, start, end, opts = {}) {
+  const exclTypes = opts.exclTypes || opts.exclType || [];
   return expenses.filter(e => {
     if ((e["Paid By"] || "").toLowerCase() !== "self") return false;
     if ((e["Bank"] || "").toLowerCase() !== bank.toLowerCase()) return false;
@@ -2103,7 +2304,7 @@ function getCardTxns(bank, start, end, opts = {}) {
     const r = (e["Reason"] || "").trim().toLowerCase();
     const cat = e["Category"] || "";
     if (opts.onlyType && ct !== opts.onlyType.toLowerCase()) return false;
-    if (opts.exclType && opts.exclType.some(t => ct === t.toLowerCase() || (t.length > 2 && ct.includes(t.toLowerCase())))) return false;
+    if (exclTypes.length && exclTypes.some(t => ct === t.toLowerCase() || (t.length > 2 && ct.includes(t.toLowerCase())))) return false;
     if (opts.exclCats && opts.exclCats.includes(cat)) return false;
     if (opts.exclReasons && opts.exclReasons.includes(r)) return false;
     return true;
@@ -2479,6 +2680,16 @@ async function saveCardEdits(cardId) {
   renderCardsTab();
   showToast("Card settings saved");
 }
+
+function setHistMode(mode) {
+  histMode = mode;
+  histState.limit = 60;
+  document.getElementById("histModeExpBtn").className = `seg-btn ${mode === "expense" ? "active" : ""}`;
+  document.getElementById("histModeCredBtn").className = `seg-btn ${mode === "credit" ? "active-emerald" : ""}`;
+  populateHistDropdowns();
+  applyHistFilters();
+}
+
 function populateHistDropdowns() {
   const src = histMode === "expense" ? expenses : credits;
   const banks = Array.from(new Set(src.map(x => x["Bank"]).filter(Boolean))).sort();
@@ -3069,194 +3280,8 @@ function drawCanvasChart(cfg) {
 })();
 
 // =========================================================================
-// 9. TAB 4: CARDS & PERKS TRACKER (DEC 2026 RULES + EMAIL OFFERS)
+// 9B. EMAIL OFFER MODAL HANDLERS
 // =========================================================================
-function setCardFilter(f) {
-  cardFilter = f;
-  document.querySelectorAll(".cfilter-btn").forEach(b => b.classList.toggle("active", b.dataset.cf === f));
-  renderCardsTab();
-}
-
-function setCardsRefToLatest() {
-  let maxIso = todayISO();
-  for (const e of expenses) { const iso = ddmmyyyyToISO(e["Date"]); if (iso && iso > maxIso) maxIso = iso; }
-  if (expenses.length) {
-    let latest = "";
-    for (const e of expenses) { const iso = ddmmyyyyToISO(e["Date"]); if (iso && iso > latest) latest = iso; }
-    if (latest) maxIso = latest;
-  }
-  document.getElementById("cardsRefDate").value = maxIso;
-  renderCardsTab();
-}
-
-function getCycleWindow(cycle, refIso, statementDay, annivMonth) {
-  const [y, m, d] = refIso.split("-").map(Number);
-  const ref = new Date(y, m - 1, d);
-  let s, e, label;
-
-  if (cycle === "billing" && statementDay && Number(statementDay) >= 1 && Number(statementDay) <= 28) {
-    const sd = Number(statementDay);
-    if (d > sd) { s = new Date(y, m - 1, sd + 1); e = new Date(y, m, sd); }
-    else { s = new Date(y, m - 2, sd + 1); e = new Date(y, m - 1, sd); }
-    label = `Bill Cycle (${sd + 1}–${sd})`;
-  } else if (cycle === "quarter") {
-    const qStart = Math.floor((m - 1) / 3) * 3;
-    s = new Date(y, qStart, 1); e = new Date(y, qStart + 3, 0);
-    label = `Q${Math.floor(qStart / 3) + 1} ${y}`;
-  } else if (cycle === "icici_qtr") {
-    // 26th to 25th quarter
-    const qStart = Math.floor((m - 1) / 3) * 3;
-    s = new Date(y, qStart - 1, 26); e = new Date(y, qStart + 2, 25);
-    if (ref > e) { s = new Date(y, qStart + 2, 26); e = new Date(y, qStart + 5, 25); }
-    label = `ICICI Qtr (26–25)`;
-  } else if (cycle === "prev3m") {
-    s = new Date(y, m - 4, 1); e = new Date(y, m - 1, 0);
-    label = `Prev 3 Cal Months`;
-  } else if (cycle === "annual") {
-    const am = Number(annivMonth) || 1;
-    if (m >= am) { s = new Date(y, am - 1, 1); e = new Date(y + 1, am - 1, 0); }
-    else { s = new Date(y - 1, am - 1, 1); e = new Date(y, am - 1, 0); }
-    label = `Annual (${MONTHS[am - 1]}–${MONTHS[(am + 10) % 12]})`;
-  } else {
-    s = new Date(y, m - 1, 1); e = new Date(y, m, 0);
-    label = `${MONTHS[m - 1]} ${y}`;
-  }
-
-  const toISO = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-  const daysLeft = Math.max(0, Math.ceil((e - ref) / 86400000));
-  return { start: toISO(s), end: toISO(e), label, daysLeft };
-}
-
-function calcCardSpend(bank, startIso, endIso, categories = [], excludeTypes = [], excludeCats = []) {
-  let sum = 0;
-  for (const e of expenses) {
-    if ((e["Paid By"] || "").toLowerCase() !== "self") continue;
-    if ((e["Bank"] || "").toLowerCase() !== bank.toLowerCase()) continue;
-    const iso = ddmmyyyyToISO(e["Date"]);
-    if (!iso || iso < startIso || iso > endIso) continue;
-    if (categories.length && !categories.includes(e["Category"])) continue;
-    if (excludeCats.length && excludeCats.includes(e["Category"])) continue;
-    if (excludeTypes.length && excludeTypes.some(t => (e["Type of Card"] || "").toLowerCase().includes(t.toLowerCase()))) continue;
-    sum += Number(e["Amount"]) || 0;
-  }
-  return sum;
-}
-
-function getPerkPeriodKey(period, refIso) {
-  const [y, m] = refIso.split("-").map(Number);
-  if (period === "year") return `${y}`;
-  if (period === "quarter") return `${y}-Q${Math.floor((m - 1) / 3) + 1}`;
-  return `${y}-${String(m).padStart(2, "0")}`;
-}
-
-async function stepPerk(cardId, perkId, delta, max) {
-  const refIso = document.getElementById("cardsRefDate").value || todayISO();
-  const card = meta.cardProfiles.find(c => c.id === cardId);
-  const perk = card?.perks.find(p => p.id === perkId);
-  if (!perk) return;
-  const key = `${cardId}_${perkId}_${getPerkPeriodKey(perk.period, refIso)}`;
-  const next = Math.max(0, Math.min(max, (meta.perkUsage[key] || 0) + delta));
-  meta.perkUsage[key] = next;
-  await saveMetaKey("perkUsage");
-  renderCardsTab();
-}
-
-function renderCardsTab() {
-  const refIso = document.getElementById("cardsRefDate").value || todayISO();
-
-  // 1. Targeted Email Offers
-  const offersEl = document.getElementById("emailOffersList");
-  if (!meta.emailOffers.length) {
-    offersEl.innerHTML = `<div class="card-sub" style="padding:10px 0;">No email offers added yet. Click <strong>+ Add Email Offer</strong> to track targeted bank promos.</div>`;
-  } else {
-    offersEl.innerHTML = meta.emailOffers.map(o => {
-      const spent = calcCardSpend(o.bank, o.start, o.end, o.category ? [o.category] : [], o.excludeTypes || [], []);
-      const pct = Math.min(100, Math.round((spent / (o.target || 1)) * 100));
-      const rem = Math.max(0, o.target - spent);
-      const daysLeft = Math.max(0, Math.ceil((new Date(o.end) - new Date(refIso)) / 86400000));
-      const done = spent >= o.target;
-      return `
-        <div class="card" style="background:var(--bg-input);padding:12px;">
-          <div class="row-between">
-            <div>
-              <strong style="font-size:13px;">${esc(o.title)}</strong>
-              <div class="card-sub">${esc(o.bank)} · ${o.start} → ${o.end}</div>
-            </div>
-            <span class="badge ${done ? "badge-emerald" : "badge-amber"}">${done ? "Achieved!" : `${daysLeft}d left`}</span>
-          </div>
-          <div class="row-between mt-1" style="font-size:12px;">
-            <span><strong>${fmtINR(spent)}</strong> / ${fmtINR(o.target)}</span>
-            <span class="text-muted">${done ? esc(o.reward) : `Rem: ${fmtINR(rem)}`}</span>
-          </div>
-          <div class="pbar-track mt-1"><div class="pbar-fill" style="width:${pct}%;background:${done ? "var(--emerald)" : "var(--accent)"};"></div></div>
-          <div class="row-between mt-1">
-            <span class="card-sub">Reward: ${esc(o.reward || "--")}</span>
-            <button class="btn-ghost text-rose" onclick="deleteOffer('${o.id}')">Delete</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  // 2. 9-Card Portfolio
-  const list = meta.cardProfiles.filter(c => cardFilter === "all" || c.kind === cardFilter);
-  document.getElementById("cardsPortfolioGrid").innerHTML = list.map(c => {
-    const goalsHtml = c.goals.map(g => {
-      const win = getCycleWindow(g.cycle, refIso, c.statementDay, c.anniversaryMonth);
-      const spent = calcCardSpend(c.bank, win.start, win.end, g.categories || [], g.excludeTypes || [], g.excludeCats || []);
-      const pct = Math.min(100, Math.round((spent / (g.target || 1)) * 100));
-      const rem = Math.max(0, g.target - spent);
-      const done = spent >= g.target;
-      return `
-        <div style="padding:8px 0;border-bottom:1px solid var(--border);">
-          <div class="row-between" style="font-size:12px;">
-            <strong>${esc(g.title)}</strong>
-            <span class="badge ${done ? "badge-emerald" : ""}">${win.label}</span>
-          </div>
-          <div class="row-between mt-1" style="font-size:11.5px;">
-            <span><strong>${fmtINR(spent)}</strong> / ${fmtINR(g.target)} (${pct}%)</span>
-            <span class="${done ? "text-emerald fw-800" : "text-muted"}">${done ? "Goal Reached!" : `Need ${fmtINR(rem)} · ${win.daysLeft}d`}</span>
-          </div>
-          <div class="pbar-track mt-1"><div class="pbar-fill" style="width:${pct}%;background:${done ? "var(--emerald)" : pct >= 75 ? "var(--amber)" : "var(--accent)"};"></div></div>
-        </div>
-      `;
-    }).join("");
-
-    const perksHtml = c.perks.map(p => {
-      const k = `${c.id}_${p.id}_${getPerkPeriodKey(p.period, refIso)}`;
-      const used = meta.perkUsage[k] || 0;
-      return `
-        <div class="row-between" style="font-size:11.5px;padding:4px 0;">
-          <span>${esc(p.label)}</span>
-          <div class="row" style="gap:5px;">
-            <button class="btn btn-secondary btn-sm" style="min-height:24px;padding:0 7px;" onclick="stepPerk('${c.id}','${p.id}',-1,${p.max})">-</button>
-            <strong class="font-mono">${used}/${p.max}</strong>
-            <button class="btn btn-secondary btn-sm" style="min-height:24px;padding:0 7px;" onclick="stepPerk('${c.id}','${p.id}',1,${p.max})">+</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    return `
-      <div class="card section-stack" style="gap:8px;">
-        <div class="row-between">
-          <div>
-            <div class="row"><strong style="font-size:14px;">${esc(c.name)}</strong><span class="badge badge-accent">${esc(c.fee)}</span></div>
-            <div class="card-sub">Bank: ${esc(c.bank)} · Stmt Day: ${c.statementDay || "Unset (Cal Month)"}</div>
-          </div>
-          <button class="btn btn-secondary btn-sm" onclick="openEditCardModal('${c.id}')">Edit</button>
-        </div>
-        <div>${goalsHtml}</div>
-        <div style="background:var(--bg-input);padding:8px 10px;border-radius:10px;border:1px solid var(--border);">
-          <div class="label" style="margin-bottom:4px;">Perks & Counters</div>
-          ${perksHtml}
-        </div>
-        ${c.note ? `<div class="card-sub">${esc(c.note)}</div>` : ""}
-      </div>
-    `;
-  }).join("");
-}
-
 function openOfferModal() {
   const bankOpts = meta.cardProfiles.map(c => `<option value="${escAttr(c.bank)}">${esc(c.name)} (${esc(c.bank)})</option>`).join("");
   document.getElementById("genericModalBody").innerHTML = `
@@ -3302,45 +3327,6 @@ async function deleteOffer(id) {
   meta.emailOffers = meta.emailOffers.filter(o => o.id !== id);
   await saveMetaKey("emailOffers");
   renderCardsTab();
-}
-
-function openEditCardModal(cardId) {
-  const c = meta.cardProfiles.find(x => x.id === cardId);
-  if (!c) return;
-  document.getElementById("genericModalBody").innerHTML = `
-    <div class="row-between mb-1"><h3 class="card-title">Edit ${esc(c.name)}</h3><button class="btn-ghost" onclick="closeModal()">Close</button></div>
-    <div class="section-stack mt-1">
-      <div class="grid-2">
-        <div><label class="label">Statement Day (1–28)</label><input id="ecStmt" type="number" min="1" max="28" class="input" value="${escAttr(c.statementDay)}" placeholder="e.g. 15" /></div>
-        <div><label class="label">Anniversary Month (1–12)</label><input id="ecAnniv" type="number" min="1" max="12" class="input" value="${escAttr(c.anniversaryMonth)}" placeholder="e.g. 4 for Apr" /></div>
-      </div>
-      <div class="label">Edit Goal Targets (₹)</div>
-      ${c.goals.map((g, i) => `
-        <div class="row">
-          <input class="input" data-gtitle="${i}" value="${escAttr(g.title)}" />
-          <input type="number" class="input" style="width:120px;" data-gtarget="${i}" value="${g.target}" />
-        </div>
-      `).join("")}
-      <button class="btn btn-primary btn-block" onclick="saveCardEdits('${c.id}')">Save Card Rules</button>
-    </div>
-  `;
-  document.getElementById("genericModal").classList.remove("hidden");
-}
-async function saveCardEdits(cardId) {
-  const c = meta.cardProfiles.find(x => x.id === cardId);
-  if (!c) return;
-  c.statementDay = document.getElementById("ecStmt").value.trim();
-  c.anniversaryMonth = document.getElementById("ecAnniv").value.trim();
-  c.goals.forEach((g, i) => {
-    const t = document.querySelector(`[data-gtitle="${i}"]`);
-    const v = document.querySelector(`[data-gtarget="${i}"]`);
-    if (t) g.title = t.value.trim();
-    if (v) g.target = Number(v.value) || g.target;
-  });
-  await saveMetaKey("cardProfiles");
-  closeModal();
-  renderCardsTab();
-  showToast("Card rules updated");
 }
 
 // =========================================================================
@@ -3510,16 +3496,6 @@ async function loadDemoDataset() {
   sortRecords(); rebuildACIndices(); updateCountsUI(); renderRecentPanel(); renderQuickAddRouter();
   showToast("Demo dataset loaded!");
   switchTab("cards");
-}
-  await saveMetaKey("syncConfig");
-
-  rebuildACIndices();
-  updateCountsUI();
-  populateSyncUI();
-  renderRecentPanel();
-  cancelImport();
-  renderUnmappedTriage(unmapped);
-  showToast(`Imported ${rows.length.toLocaleString("en-IN")} ${type} rows!`);
 }
 
 function renderUnmappedTriage(list) {
