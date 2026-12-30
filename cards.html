@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Personal Finance Pro · Cards & Stack Advisor (17-Col Sync) -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card Stack & Perks — Personal Finance Pro</title>
+<style>
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #f0f2f8;
+  --border: #e2e6f0;
+  --border-strong: #cdd4e4;
+  --text: #0f172a;
+  --text-2: #475569;
+  --text-3: #64748b;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --emerald: #059669;
+  --emerald-soft: #ecfdf5;
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --rose: #e11d48;
+  --rose-soft: #fff1f2;
+  --violet: #7c3aed;
+  --violet-soft: #f5f3ff;
+  --hero-bg: #0b1226;
+  --hero-surface: #172242;
+  --hero-surface-hover: #1f2e57;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(15,23,42,.05);
+  --shadow: 0 4px 14px rgba(15,23,42,.06);
+  --shadow-lg: 0 16px 36px rgba(15,23,42,.18);
+  --sidebar-w: 236px;
+  --topbar-h: 56px;
+  --bnav-h: 64px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; overflow-y: auto; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; padding: 0;
+  overflow-x: clip; overflow-y: visible;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  font-size: 14px; line-height: 1.45;
+  color: var(--text); background: var(--bg);
+}
+.num { font-variant-numeric: tabular-nums; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/* Layout Shell */
+.app-shell { display: flex; min-height: 100vh; width: 100%; }
+.sidebar {
+  display: none;
+  width: var(--sidebar-w); flex-shrink: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  padding: 20px 12px; flex-direction: column; gap: 4px; z-index: 30;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  padding: 4px 10px 16px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
+}
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+  color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px;
+}
+.brand-title { font-weight: 700; font-size: 15px; line-height: 1.2; }
+.brand-sub { font-size: 11px; color: var(--text-3); }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  color: var(--text-2); font-weight: 500; font-size: 13.5px;
+  transition: background .15s, color .15s;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--text); }
+.nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+.sidebar-foot {
+  margin-top: auto; padding: 12px 10px 0; border-top: 1px solid var(--border);
+  font-size: 11.5px; color: var(--text-3); display: flex; flex-direction: column; gap: 6px;
+}
+
+.main-wrap {
+  flex: 1; min-width: 0; display: flex; flex-direction: column;
+  padding-bottom: calc(var(--bnav-h) + 24px);
+}
+.topbar {
+  position: sticky; top: 0; z-index: 25;
+  height: var(--topbar-h); background: rgba(255,255,255,.92);
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 16px;
+}
+.topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.topbar-title { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 34px; padding: 0 12px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--surface);
+  font-size: 12.5px; font-weight: 600; color: var(--text);
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+.btn-ghost { border-color: transparent; background: transparent; color: var(--text-2); }
+.btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+.btn-sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 7px; }
+.btn svg { width: 15px; height: 15px; }
+
+.content { width: 100%; max-width: 1180px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 20px; }
+
+/* Credofly-Style Hero Stack Advisor */
+.hero-stack {
+  background: linear-gradient(180deg, #091024 0%, #111c3a 100%);
+  color: #fff; border-radius: var(--radius-lg); overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.hero-top { padding: 20px 20px 16px; }
+.hero-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 14px;
+}
+.hero-kicker {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: #93c5fd; margin-bottom: 4px;
+}
+.hero-h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.amt-bar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  background: rgba(255,255,255,.07); padding: 4px; border-radius: 10px;
+}
+.amt-pill {
+  border: 0; background: transparent; color: #cbd5e1;
+  padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600;
+}
+.amt-pill.active { background: #fff; color: #0f172a; }
+.amt-input {
+  width: 82px; height: 28px; border-radius: 7px; border: 1px solid rgba(255,255,255,.22);
+  background: rgba(15,23,42,.5); color: #fff; padding: 0 8px; font-size: 12px; font-weight: 600;
+}
+.amt-input::placeholder { color: #94a3b8; }
+
+.pill-row-label {
+  font-size: 11px; font-weight: 600; color: #94a3b8; margin: 10px 0 6px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.pill-scroll {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+  scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent;
+}
+.cat-pill {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 14px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: var(--hero-surface); color: #e2e8f0;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.cat-pill:hover { background: var(--hero-surface-hover); }
+.cat-pill.active { background: #ffffff; color: #0b1226; border-color: #ffffff; }
+.cat-pill svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+/* White Showcase Body inside Hero */
+.stack-body {
+  background: var(--surface); color: var(--text);
+  padding: 20px; border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: 1fr; gap: 20px;
+}
+.showcase-col {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 8px 4px;
+}
+.phys-card {
+  width: 100%; max-width: 328px; aspect-ratio: 1.586 / 1;
+  border-radius: 16px; padding: 18px 20px; color: #fff;
+  position: relative; overflow: hidden; text-align: left;
+  display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: var(--shadow-lg);
+  transition: transform .2s ease;
+}
+.phys-card::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 85% 15%, rgba(255,255,255,.22), transparent 52%);
+  pointer-events: none;
+}
+.phys-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; position: relative; z-index: 1; }
+.phys-bank { display: flex; align-items: center; gap: 8px; }
+.phys-name { font-weight: 800; font-size: 14.5px; letter-spacing: -.01em; }
+.phys-tier { font-size: 10.5px; opacity: .85; font-weight: 600; }
+.phys-mid { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; margin: 6px 0; }
+.phys-bot { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; position: relative; z-index: 1; }
+.phys-rate-badge {
+  background: rgba(255,255,255,.18); backdrop-filter: blur(4px);
+  padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+}
+.use-title { margin: 16px 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.use-return { font-size: 16px; font-weight: 700; color: var(--emerald); margin-bottom: 4px; }
+.use-return.warn { color: var(--rose); }
+.use-return.neutral { color: var(--text-2); }
+.use-sub { font-size: 13px; color: var(--text-2); max-width: 420px; }
+.use-cap-pill {
+  margin-top: 10px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--emerald-soft); color: var(--emerald);
+}
+.use-cap-pill.warn { background: var(--amber-soft); color: var(--amber); }
+.use-cap-pill.full { background: var(--rose-soft); color: var(--rose); }
+.scenario-alert {
+  margin-top: 12px; width: 100%; max-width: 440px; text-align: left;
+  padding: 10px 12px; border-radius: 10px; font-size: 12.5px;
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--amber-soft); color: #92400e; border: 1px solid #fde68a;
+}
+.scenario-alert.danger { background: var(--rose-soft); color: #9f1239; border-color: #fecdd3; }
+.scenario-alert svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; }
+
+/* Rest of your Stack column */
+.rest-col { display: flex; flex-direction: column; gap: 10px; }
+.rest-title { font-size: 14px; font-weight: 700; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
+.rest-list { display: flex; flex-direction: column; gap: 8px; }
+.rest-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface);
+  text-align: left; width: 100%; transition: border-color .15s, background .15s;
+}
+.rest-item:hover { background: var(--surface-2); border-color: var(--border-strong); }
+.rest-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+.rest-rank {
+  width: 22px; height: 22px; border-radius: 6px; background: var(--surface-2);
+  color: var(--text-2); font-size: 11px; font-weight: 700;
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.rest-item.selected .rest-rank { background: var(--accent); color: #fff; }
+.rest-mini-card {
+  width: 44px; height: 28px; border-radius: 6px; flex-shrink: 0;
+  display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 9px;
+}
+.rest-info { flex: 1; min-width: 0; }
+.rest-name { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rest-note { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rest-val { text-align: right; flex-shrink: 0; }
+.rest-amt { font-weight: 700; font-size: 13px; color: var(--emerald); }
+.rest-amt.warn { color: var(--rose); }
+.rest-amt.muted { color: var(--text-3); }
+.rest-pct { font-size: 11px; color: var(--text-3); }
+
+/* Period & Return Banner */
+.section-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+}
+.section-h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.seg {
+  display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 3px; gap: 2px;
+}
+.seg button {
+  border: 0; background: transparent; padding: 5px 10px; border-radius: 7px;
+  font-size: 12px; font-weight: 600; color: var(--text-2);
+}
+.seg button.active { background: var(--text); color: #fff; }
+.sel {
+  height: 34px; border: 1px solid var(--border); border-radius: 9px;
+  background: var(--surface); padding: 0 10px; font-size: 12.5px; font-weight: 600;
+}
+
+.return-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+}
+.return-banner-left { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2); }
+.return-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  background: var(--rose-soft); color: var(--rose);
+}
+.return-badge.ok { background: var(--emerald-soft); color: var(--emerald); }
+
+/* 9-Card Portfolio Grid */
+.cards-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.c-tile {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-sm);
+}
+.c-accent { height: 4px; width: 100%; }
+.c-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.c-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.c-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.c-logo-box {
+  width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+  display: grid; place-items: center; border: 1px solid var(--border);
+}
+.c-name { font-weight: 800; font-size: 14.5px; line-height: 1.25; }
+.c-meta { font-size: 11.5px; color: var(--text-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700;
+}
+.tag-ltf { background: var(--emerald-soft); color: var(--emerald); }
+.tag-fee { background: var(--amber-soft); color: var(--amber); }
+.tag-debit { background: var(--violet-soft); color: var(--violet); }
+.tag-ret { background: var(--rose-soft); color: var(--rose); }
+.tag-net { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+
+.c-kpis {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  padding: 10px; border-radius: 10px; background: var(--bg);
+}
+.c-kpi-lbl { font-size: 10.5px; color: var(--text-3); font-weight: 600; }
+.c-kpi-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
+.c-kpi-val.em { color: var(--emerald); }
+
+.bars { display: flex; flex-direction: column; gap: 10px; }
+.bar-row { display: flex; flex-direction: column; gap: 4px; }
+.bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; }
+.bar-lbl { font-weight: 600; color: var(--text-2); }
+.bar-val { font-weight: 700; color: var(--text); font-size: 11.5px; }
+.track { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.fill { height: 100%; border-radius: 999px; transition: width .3s ease; }
+
+.sub-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.sub-pill {
+  font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 7px;
+  background: var(--surface-2); color: var(--text-2);
+}
+.c-rules {
+  border-top: 1px dashed var(--border); padding-top: 10px; margin-top: auto;
+  font-size: 11.5px; color: var(--text-3); line-height: 1.5;
+}
+.c-rules strong { color: var(--text-2); }
+
+/* Offers Section */
+.offers-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.offer-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.offer-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.offer-title { font-weight: 700; font-size: 13.5px; }
+.offer-meta { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+
+/* Modal */
+.modal-back {
+  position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 60;
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-back.open { display: flex; }
+.modal {
+  background: var(--surface); border-radius: 16px; width: 100%; max-width: 520px;
+  max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-lg);
+  padding: 20px; display: flex; flex-direction: column; gap: 14px;
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-size: 16px; font-weight: 800; margin: 0; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+.field input, .field select {
+  height: 38px; border: 1px solid var(--border); border-radius: 9px;
+  padding: 0 11px; background: var(--surface); font-size: 13.5px;
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Table for Returns Modal */
+.ret-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.ret-table th, .ret-table td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+.ret-table th { color: var(--text-3); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+.ret-table td.r, .ret-table th.r { text-align: right; }
+
+/* Mobile Bottom Nav */
+.bnav {
+  position: fixed; bottom: 0; left: 0; right: 0; height: var(--bnav-h);
+  background: rgba(255,255,255,.96); backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border); z-index: 35;
+  display: grid; grid-template-columns: repeat(5, 1fr);
+}
+.bnav a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 10.5px; font-weight: 600; color: var(--text-3);
+}
+.bnav a.active { color: var(--accent); }
+.bnav svg { width: 20px; height: 20px; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%) translateY(16px);
+  background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 10px;
+  font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s; z-index: 80;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (min-width: 768px) {
+  .stack-body { grid-template-columns: 1.05fr 1fr; align-items: start; }
+  .cards-grid { grid-template-columns: repeat(2, 1fr); }
+  .offers-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .sidebar { display: flex; }
+  .bnav { display: none; }
+  .main-wrap { padding-bottom: 32px; }
+  .content { padding: 20px 24px; }
+  .cards-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">₹</div>
+      <div>
+        <div class="brand-title">Finance Pro</div>
+        <div class="brand-sub">Offline · 17-Col Sync</div>
+      </div>
+    </div>
+    <a class="nav-item" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+      Add Entry
+    </a>
+    <a class="nav-item" href="index.html?tab=history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      History
+    </a>
+    <a class="nav-item" href="index.html?tab=analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+      Analytics
+    </a>
+    <a class="nav-item active" href="cards.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      Cards &amp; Stack
+    </a>
+    <a class="nav-item" href="index.html?tab=data">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+      Data &amp; Sync
+    </a>
+    <div class="sidebar-foot">
+      <div id="dbStatusSide">Loading local DB…</div>
+      <div>Shared IndexedDB: <strong>FinanceTrackerProV4</strong></div>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="index.html" class="btn btn-ghost btn-sm" title="Back to Tracker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          Tracker
+        </a>
+        <span class="topbar-title">Card Stack &amp; 9-Card Perks</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" id="btnDemo">Demo Data</button>
+        <button class="btn btn-primary btn-sm" id="btnAddOffer">+ Offer</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Credofly-style "Where are you paying?" Suggested Card Stack -->
+      <section class="hero-stack">
+        <div class="hero-top">
+          <div class="hero-head">
+            <div>
+              <div class="hero-kicker">Your 9-Card Stack Advisor · Live Caps</div>
+              <h1 class="hero-h1">Where are you paying?</h1>
+            </div>
+            <div class="amt-bar">
+              <button class="amt-pill" data-amt="500">₹500</button>
+              <button class="amt-pill active" data-amt="1000">₹1,000</button>
+              <button class="amt-pill" data-amt="5000">₹5,000</button>
+              <button class="amt-pill" data-amt="10000">₹10,000</button>
+              <input class="amt-input num" id="customAmt" type="number" min="1" placeholder="Custom ₹">
+            </div>
+          </div>
+
+          <div class="pill-row-label">
+            <span>Major Categories (12)</span>
+            <span style="font-weight:500;">Live monthly cap aware</span>
+          </div>
+          <div class="pill-scroll" id="rowMajor"></div>
+
+          <div class="pill-row-label">
+            <span>Merchant &amp; App Perks (11)</span>
+            <span style="font-weight:500;">Includes HDFC Dineout &amp; Instamart rules</span>
+          </div>
+          <div class="pill-scroll" id="rowMerchant"></div>
+        </div>
+
+        <div class="stack-body">
+          <div class="showcase-col" id="showcaseCol"></div>
+          <div class="rest-col">
+            <div class="rest-title">
+              <span>Rest of your Stack</span>
+              <span style="font-size:11.5px;color:var(--text-3);font-weight:500;">Tap any card to preview</span>
+            </div>
+            <div class="rest-list" id="restList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Return Exclusion Banner & Period Controls -->
+      <div class="section-bar">
+        <h2 class="section-h2">9-Card Milestones, Caps &amp; Waivers</h2>
+        <div class="filter-group">
+          <select class="sel" id="refMonthSel" title="Reference Month"></select>
+          <div class="seg" id="periodSeg">
+            <button data-p="month" class="active">Month</button>
+            <button data-p="quarter">Quarter</button>
+            <button data-p="fy">FY / 12M</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="return-banner" id="returnBanner">
+        <div class="return-banner-left" id="returnBannerText">Checking returned transactions…</div>
+        <button class="btn btn-sm" id="btnInspectReturns" style="display:none;">Inspect Returns</button>
+      </div>
+
+      <!-- 9-Card Grid -->
+      <section class="cards-grid" id="cardsGrid"></section>
+
+      <!-- Targeted Email Offers -->
+      <div class="section-bar">
+        <h2 class="section-h2">Targeted Email Offers</h2>
+        <button class="btn btn-sm" id="btnAddOffer2">+ Add Email Offer</button>
+      </div>
+      <section class="offers-grid" id="offersGrid"></section>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile Bottom Nav -->
+<nav class="bnav">
+  <a href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+    Add
+  </a>
+  <a href="index.html?tab=history">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+    History
+  </a>
+  <a href="index.html?tab=analytics">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+    Analytics
+  </a>
+  <a href="cards.html" class="active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+    Cards
+  </a>
+  <a href="index.html?tab=data">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/></svg>
+    Data
+  </a>
+</nav>
+
+<!-- Add Offer Modal -->
+<div class="modal-back" id="offerModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 class="modal-title">Add Targeted Email Offer</h3>
+      <button class="btn btn-ghost btn-sm" id="closeOfferModal">✕</button>
+    </div>
+    <div class="field">
+      <label>Card</label>
+      <select id="ofCard"></select>
+    </div>
+    <div class="field">
+      <label>Offer Title</label>
+      <input id="ofTitle" placeholder="e.g., Spend ₹30,000 → ₹1,000 Amazon Voucher">
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Target Spend (₹)</label>
+        <input id="ofTarget" type="number" min="1" placeholder="30000">
+      </div>
+      <div class="field">
+        <label>Reward Value (₹ / Text)</label>
+        <input id="ofReward" placeholder="₹1,000 Voucher">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Start Date</label>
+        <input id="ofStart" type="date">
+      </div>
+      <div class="field">
+        <label>End Date</label>
+        <input id="ofEnd" type="date">
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+      <button class="btn" id="cancelOfferModal">Cancel</button>
+      <button class="btn btn-primary" id="saveOfferBtn">Save Offer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Inspect Returns Modal -->
+<div class="modal-back" id="returnsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 class="modal-title">Excluded Returned Transactions</h3>
+      <button class="btn btn-ghost btn-sm" id="closeReturnsModal">✕</button>
+    </div>
+    <div style="font-size:12.5px;color:var(--text-2);">
+      Rows tagged <strong>Return</strong> in <em>Grouping &amp; Return Flag</em> (Column 17) are automatically excluded from all card caps, milestones, fee waivers, and email offers.
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="ret-table">
+        <thead><tr><th>Date</th><th>Card / Type</th><th>Reason &amp; Merchant</th><th class="r">Amount</th></tr></thead>
+        <tbody id="returnsTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DB_NAME = 'FinanceTrackerProV4';
+  const DB_VER = 2;
+  let db = null;
+  let memFallback = false;
+  let state = {
+    expenses: [],
+    offers: [],
+    scenarioId: 'swiggy',
+    amount: 1000,
+    previewCardId: null,
+    refMonth: '', // YYYY-MM
+    period: 'month'
+  };
+
+  /* ---------- Utilities ---------- */
+  const $ = id => document.getElementById(id);
+  const fmtINR = n => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const toast = msg => {
+    const el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2400);
+  };
+
+  const isReturnTx = tx => {
+    const v = String(tx.groupReturn || tx.groupingReturnFlag || '').trim().toLowerCase();
+    return v === 'return' || v === 'returned' || v === 'refund';
+  };
+
+  const normType = tx => String(tx.typeOfCard || '').trim();
+  const normTypeLow = tx => normType(tx).toLowerCase();
+
+  const parseDateISO = s => {
+    if (!s) return '';
+    const t = String(s).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
+    const m = t.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+    if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+    return '';
+  };
+
+  const monthLabel = ym => {
+    if (!ym || !ym.includes('-')) return ym || '';
+    const [y, m] = ym.split('-').map(Number);
+    const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${names[(m||1)-1]} ${y}`;
+  };
+
+  /* ---------- Inline SVG Bank & Card Network Logos ---------- */
+  const BANK_LOGOS = {
+    'HSBC Live': `<svg viewBox="0 0 36 24" width="30" height="20"><polygon points="9,4 18,12 9,20" fill="#db0011"/><polygon points="27,4 18,12 27,20" fill="#db0011"/><polygon points="9,4 27,4 18,12" fill="#ffffff" stroke="#db0011" stroke-width="1"/><polygon points="9,20 27,20 18,12" fill="#ffffff" stroke="#db0011" stroke-width="1"/></svg>`,
+    'HDFC PhonePe': `<svg viewBox="0 0 36 24" width="30" height="20"><circle cx="13" cy="12" r="9" fill="#5f259f"/><text x="13" y="16" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="sans-serif">पे</text><rect x="23" y="5" width="10" height="14" rx="2" fill="#004c8f"/><rect x="26" y="8" width="4" height="8" fill="#ed232a"/></svg>`,
+    'Airtel Axis': `<svg viewBox="0 0 36 24" width="30" height="20"><circle cx="12" cy="12" r="9" fill="#e40000"/><path d="M9 14c2-4 5-5 7-2-2 1-4 3-7 2z" fill="#fff"/><polygon points="27,4 34,19 29,19 27,14 25,19 20,19" fill="#97144d"/></svg>`,
+    'HDFC Diners': `<svg viewBox="0 0 36 24" width="30" height="20"><rect x="6" y="3" width="18" height="18" rx="3" fill="#004c8f"/><rect x="11" y="8" width="8" height="8" fill="#ffffff"/><rect x="13" y="10" width="4" height="4" fill="#ed232a"/><path d="M15 3v18M6 12h18" stroke="#004c8f" stroke-width="1.2" opacity=".35"/></svg>`,
+    'Axis Select': `<svg viewBox="0 0 36 24" width="30" height="20"><polygon points="18,3 30,21 23,21 18,13 13,21 6,21" fill="#97144d"/><polygon points="18,13 23,21 13,21" fill="#c8376b" opacity=".55"/></svg>`,
+    'ICICI Sapphiro': `<svg viewBox="0 0 36 24" width="30" height="20"><rect x="4" y="3" width="28" height="18" rx="4" fill="#0f2b5b"/><path d="M18 6l7 6-7 6-7-6z" fill="#38bdf8"/><path d="M18 8.5l4 3.5-4 3.5-4-3.5z" fill="#f97316"/></svg>`,
+    'ICICI MMT': `<svg viewBox="0 0 36 24" width="30" height="20"><rect x="3" y="4" width="30" height="16" rx="4" fill="#e11d48"/><text x="18" y="15.5" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800" font-family="sans-serif">MMT</text></svg>`,
+    'Axis Debit': `<svg viewBox="0 0 36 24" width="30" height="20"><rect x="3" y="3" width="30" height="18" rx="4" fill="#4c1d95"/><polygon points="18,6 26,18 21,18 18,13 15,18 10,18" fill="#fbbf24"/></svg>`,
+    'SBI Debit': `<svg viewBox="0 0 36 24" width="30" height="20"><circle cx="18" cy="12" r="9" fill="#0284c7"/><circle cx="18" cy="10.5" r="2.6" fill="#fff"/><rect x="17" y="12.5" width="2" height="6.5" fill="#fff"/></svg>`
+  };
+
+  const NETWORK_SVG = {
+    'Visa': `<svg viewBox="0 0 42 16" width="38" height="14"><text x="21" y="13" text-anchor="middle" fill="currentColor" font-size="12" font-weight="900" font-style="italic" font-family="sans-serif">VISA</text></svg>`,
+    'Mastercard': `<svg viewBox="0 0 34 20" width="30" height="18"><circle cx="12" cy="10" r="8" fill="#eb001b" opacity=".92"/><circle cx="22" cy="10" r="8" fill="#f79e1b" opacity=".88"/></svg>`,
+    'Diners Club': `<svg viewBox="0 0 46 18" width="42" height="16"><circle cx="11" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 5v8M13 5v8" stroke="currentColor" stroke-width="1.5"/><text x="32" y="12.5" text-anchor="middle" fill="currentColor" font-size="8.5" font-weight="800" font-family="sans-serif">DINERS</text></svg>`,
+    'Amex + MC': `<svg viewBox="0 0 54 18" width="48" height="16"><rect x="1" y="2" width="24" height="14" rx="2" fill="#2563eb"/><text x="13" y="11.5" text-anchor="middle" fill="#fff" font-size="7" font-weight="800" font-family="sans-serif">AMEX</text><circle cx="36" cy="9" r="6" fill="#eb001b"/><circle cx="44" cy="9" r="6" fill="#f79e1b" opacity=".88"/></svg>`,
+    'RuPay': `<svg viewBox="0 0 46 16" width="42" height="14"><text x="19" y="12.5" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800" font-style="italic" font-family="sans-serif">RuPay</text><polygon points="36,3 42,8 36,13" fill="#f97316"/><polygon points="39,3 45,8 39,13" fill="#16a34a"/></svg>`,
+    'MC + RuPay': `<svg viewBox="0 0 56 18" width="50" height="16"><circle cx="9" cy="9" r="6" fill="#eb001b"/><circle cx="16" cy="9" r="6" fill="#f79e1b" opacity=".88"/><text x="39" y="12" text-anchor="middle" fill="currentColor" font-size="8.5" font-weight="800" font-style="italic" font-family="sans-serif">RuPay</text></svg>`
+  };
+
+  const CHIP_SVG = `<svg viewBox="0 0 38 28" width="34" height="25"><rect x="1" y="1" width="36" height="26" rx="5" fill="#e2c275" stroke="#b08d38" stroke-width="1.2"/><path d="M1 10h12M25 10h12M1 18h12M25 18h12M13 1v26M25 1v26" stroke="#9a7826" stroke-width="1.1"/></svg>`;
+  const WAVE_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8.5 16.5a6.5 6.5 0 0 0 0-9"/><path d="M12.5 19a10 10 0 0 0 0-14"/><path d="M5 14a3 3 0 0 0 0-4"/></svg>`;
+
+  /* ---------- 9-Card Portfolio Metadata (Dec 2026 Rules) ---------- */
+  const CARDS = [
+    {
+      id: 'HSBC Live', name: 'HSBC Live+', short: 'HSBC', network: 'Visa',
+      ltf: false, feeText: '₹999 + GST · Waived @ ₹2L/yr', waiver: 200000,
+      accent: '#db0011', grad: 'linear-gradient(135deg, #1f2937 0%, #991b1b 55%, #dc2626 100%)',
+      rules: '<strong>10% CB</strong> on Dining, Food Delivery & Groceries (cap ₹1,000/mo → ₹10K spend). <strong>1.5%</strong> unlimited on eligible spends. Respects your <code>10% / 1.50% / 0%</code> Type of Card tags first. Excludes Rent, Utilities, Wallet, Fuel, Govt, Jewellery, Edu & <code>Return</code>.'
+    },
+    {
+      id: 'HDFC PhonePe', name: 'HDFC PhonePe Ultimo', short: 'PhonePe', network: 'RuPay',
+      ltf: true, feeText: 'Lifetime Free (LTF)', waiver: 0,
+      accent: '#5f259f', grad: 'linear-gradient(135deg, #2e1065 0%, #5f259f 60%, #7c3aed 100%)',
+      rules: '<strong>10% RP</strong> via PhonePe App utilities/bills (cap ₹1,000/mo). <strong>5% RP</strong> on online partners (Amazon, Flipkart, Swiggy, Zomato, Uber; cap ₹500/mo — checks <code>5%</code> in Comments). <strong>1% RP</strong> Scan & Pay UPI (cap ₹500/mo). Excludes <code>Return</code>.'
+    },
+    {
+      id: 'Airtel Axis', name: 'Airtel Axis Bank', short: 'Airtel', network: 'Mastercard',
+      ltf: false, feeText: '₹500 + GST · Waived @ ₹2L/yr', waiver: 200000,
+      accent: '#e40000', grad: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 55%, #97144d 100%)',
+      rules: '<strong>25% CB</strong> Airtel bills (cap ₹250/mo), <strong>10% CB</strong> Utilities via Airtel Thanks (cap ₹250/mo), <strong>10% CB</strong> Swiggy / Zomato / BigBasket (cap ₹500/mo; excludes Instamart & Dineout). <strong>1%</strong> base. Excludes <code>Return</code>.'
+    },
+    {
+      id: 'HDFC Diners', name: 'HDFC Diners Privilege', short: 'Diners', network: 'Diners Club',
+      ltf: true, feeText: 'Lifetime Free (LTF)', waiver: 0,
+      accent: '#004c8f', grad: 'linear-gradient(135deg, #0c192c 0%, #004c8f 65%, #1d4ed8 100%)',
+      rules: '<strong>May 2026 Base:</strong> 4 RP / ₹200 (~1%–2% value). <strong>5X RP</strong> on Swiggy & Zomato food delivery (<strong>Swiggy Dineout excluded</strong>). <strong>BMS BOGO</strong> Fri–Sun (up to ₹250 × 2/mo). <strong>₹1.5L/qtr</strong> → ₹1,500 voucher. Excludes EMI, Interest, GST, Processing Fee & <code>Return</code>.'
+    },
+    {
+      id: 'Axis Select', name: 'Axis Bank Select', short: 'Select', network: 'Visa',
+      ltf: true, feeText: 'Lifetime Free (LTF)', waiver: 0,
+      accent: '#97144d', grad: 'linear-gradient(135deg, #3b0724 0%, #97144d 60%, #be185d 100%)',
+      rules: '<strong>10 EDGE RP / ₹200</strong> (~1% base; 2X retail shopping). BigBasket ₹500 off (min ₹3,000/mo), Swiggy ₹200 off × 2/mo, District perks. Annual milestones: <strong>₹3L</strong> (+5K RP) & <strong>₹8L</strong> (+10K RP). Excludes <code>Return</code>.'
+    },
+    {
+      id: 'ICICI Sapphiro', name: 'ICICI Sapphiro Dual', short: 'Sapphiro', network: 'Amex + MC',
+      ltf: true, feeText: 'Lifetime Free (LTF)', waiver: 0,
+      accent: '#0f2b5b', grad: 'linear-gradient(135deg, #091834 0%, #1e3a8a 60%, #0284c7 100%)',
+      rules: 'Dual <code>Amex 6001</code> & <code>MC 7009</code>. <strong>2 RP / ₹100</strong> domestic, <strong>4 RP / ₹100</strong> intl. <strong>BMS BOGO</strong> up to ₹500 × 2/mo. Lounge unlock at <strong>₹75,000/quarter</strong> strictly excluding <code>Return</code> rows.'
+    },
+    {
+      id: 'ICICI MMT', name: 'ICICI MakeMyTrip Dual', short: 'MMT', network: 'MC + RuPay',
+      ltf: false, feeText: 'FYF · ₹999+GST Waived @ ₹3L/yr', waiver: 300000,
+      accent: '#e11d48', grad: 'linear-gradient(135deg, #1e1b4b 0%, #9f1239 60%, #e11d48 100%)',
+      rules: 'Dual MasterCard + <code>Rupay 4001</code>. <strong>6% myCash</strong> MMT Hotels, <strong>3% myCash</strong> MMT Flights/Bus/Cabs, <strong>1% myCash</strong> retail & eligible RuPay UPI. Excludes <code>Return</code>.'
+    },
+    {
+      id: 'Axis Debit', name: 'Axis Priority Debit', short: 'Axis DC', network: 'Mastercard',
+      ltf: true, debit: true, feeText: 'Debit · Strict Type = Debit Only', waiver: 0,
+      accent: '#4c1d95', grad: 'linear-gradient(135deg, #1e1b4b 0%, #4c1d95 65%, #6d28d9 100%)',
+      rules: '<strong>Strict Filter:</strong> Counts <strong>ONLY</strong> rows where <code>Type of Card = Debit</code> (ignores UPI, NEFT & blank). Tracks ₹5,000/qtr debit card spend for Priority lounge & BMS 25% off (up to ₹350). Excludes <code>Return</code>.'
+    },
+    {
+      id: 'SBI Debit', name: 'SBI RuPay Global Debit', short: 'SBI DC', network: 'RuPay',
+      ltf: true, debit: true, feeText: 'Debit · Strict Type ≠ UPI', waiver: 0,
+      accent: '#0284c7', grad: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 65%, #0ea5e9 100%)',
+      rules: '<strong>Strict Filter:</strong> Counts all non-UPI spends (<code>Type of Card ≠ UPI</code>). Earns <strong>2 SBI Rewardz / ₹200</strong> (₹0.25/pt) & tracks quarterly debit tier activity. Excludes <code>Return</code>.'
+    }
+  ];
+
+  /* ---------- 23 Scenarios (12 Major + 11 Merchant Perks) ---------- */
+  const ICONS = {
+    bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+    wifi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>',
+    wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    grad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+    fuel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M15 11h2a2 2 0 0 1 2 2v4a2 2 0 0 0 4 0V9l-3-3"/><path d="M6 9h6"/></svg>',
+    gem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M2 9h20"/></svg>',
+    gov: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 22h18"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><polygon points="12 2 20 7 4 7"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>',
+    food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
+    car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2-4H8L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>',
+    film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="2.18"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/></svg>'
+  };
+
+  const SCENARIOS = [
+    // Row 1: 12 Major Categories
+    { id:'online', row:'major', label:'Online shopping', icon:'bag', alert:null },
+    { id:'utilities', row:'major', label:'Utilities', icon:'bolt', alert:'Use PhonePe App (10%, cap ₹1K/mo) or Airtel Thanks (10%, cap ₹250/mo). HSBC Live+ excludes Utilities.' },
+    { id:'airtel', row:'major', label:'Airtel bills', icon:'wifi', alert:'Pay via Airtel Thanks app to trigger 25% cashback (₹250/mo cap = ₹1,000 bill).' },
+    { id:'wallet', row:'major', label:'Wallet load', icon:'wallet', danger:true, alert:'Most credit cards charge 1%–2% wallet load fee + 0 rewards. Prefer Axis Debit / UPI unless clearing a specific milestone.' },
+    { id:'rent', row:'major', label:'Rent', icon:'home', danger:true, alert:'Credit card rent payments incur 1%–2% convenience + bank surcharge with zero base rewards. Use UPI / Bank Transfer.' },
+    { id:'insurance', row:'major', label:'Insurance', icon:'shield', alert:'HDFC PhonePe Ultimo (10% via PhonePe App if eligible) or HDFC Diners / ICICI Sapphiro for milestone progress. HSBC excludes insurance.' },
+    { id:'fees', row:'major', label:'Fees & Edu', icon:'grad', alert:'Direct school/college/exam portals earn base RP on Diners/Sapphiro; third-party apps (CRED/Nobroker) attract 1% fee. HSBC excludes Edu.' },
+    { id:'fuel', row:'major', label:'Fuel / Petrol', icon:'fuel', alert:'Credit cards earn 0 rewards on fuel (1% surcharge waiver on ₹400–₹4,000). Use UPI/Debit or gift vouchers if needed.' },
+    { id:'jewellery', row:'major', label:'Jewellery', icon:'gem', alert:'HSBC Live+ & Airtel Axis exclude Jewellery. Use HDFC Diners (base RP + ₹1.5L qtr milestone) or Axis Select / Sapphiro.' },
+    { id:'govt', row:'major', label:'Government', icon:'gov', danger:true, alert:'Govt & Tax payments earn 0 rewards on almost all cards and often carry gateway fees. Prefer UPI / NetBanking.' },
+    { id:'forex', row:'major', label:'Forex / Intl', icon:'globe', alert:'ICICI Sapphiro earns 4 RP/₹100 (2X intl) but carries 3.5%+GST markup; Diners Privilege 2% markup (net better if accepted).' },
+    { id:'upi', row:'major', label:'Offline / UPI', icon:'qr', alert:'Use HDFC PhonePe Ultimo RuPay for 1% Scan & Pay UPI (up to ₹500/mo) or ICICI MMT RuPay 4001 for 1% myCash.' },
+    // Row 2: 11 Merchant Perks
+    { id:'swiggy', row:'merchant', label:'Swiggy', icon:'food', alert:'HSBC Live+ gives 10% (₹1,000/mo shared cap). Once capped, shift to Airtel Axis (10%, ₹500 cap) or HDFC PhonePe (5%) / Diners (5X).' },
+    { id:'zomato', row:'merchant', label:'Zomato', icon:'food', alert:'HSBC Live+ 10% first → Airtel Axis 10% → HDFC PhonePe 5% → HDFC Diners 5X RP.' },
+    { id:'dineout', row:'merchant', label:'Swiggy Dineout', icon:'food', alert:'Important: HDFC Diners 5X & Airtel Axis 10% EXCLUDE Swiggy Dineout! Use HSBC Live+ (10% Dining MCC) or Axis Select.' },
+    { id:'instamart', row:'merchant', label:'Instamart', icon:'cart', alert:'Airtel Axis 10% excludes Swiggy Instamart. Use HSBC Live+ (10% Grocery) first, then HDFC PhonePe (5%) or Axis Select.' },
+    { id:'uber', row:'merchant', label:'Uber', icon:'car', alert:'HDFC PhonePe Ultimo (5% online partner) or buy Amazon Pay Uber vouchers / pay with HSBC Live+ (1.5%).' },
+    { id:'district_mov', row:'merchant', label:'District Movies', icon:'film', alert:'Check Axis Select / Sapphiro / Diners instant discount promos on District; otherwise HSBC Live+ 1.5%.' },
+    { id:'district_din', row:'merchant', label:'District Dining', icon:'food', alert:'Pays under Dining MCC → HSBC Live+ earns 10% CB on top of District dining discounts!' },
+    { id:'bms', row:'merchant', label:'BookMyShow', icon:'film', alert:'ICICI Sapphiro BOGO (up to ₹500 × 2/mo) beats Diners BOGO (Fri–Sun up to ₹250 × 2/mo) & Axis Priority Debit (25% off up to ₹350).' },
+    { id:'amz_flip', row:'merchant', label:'Amazon / Flipkart', icon:'bag', alert:'HDFC PhonePe Ultimo earns 5% RP (up to ₹500/mo) on Amazon/Flipkart. Above ₹10K/mo, use HSBC Live+ (1.5%) or Diners SmartBuy.' },
+    { id:'grocery', row:'merchant', label:'BigBasket / Blinkit', icon:'cart', alert:'HSBC Live+ gives 10% on both; Airtel Axis gives 10% on BigBasket; Axis Select gives ₹500 off on ₹3,000+ BigBasket orders.' },
+    { id:'dining', row:'merchant', label:'Dining Out', icon:'food', alert:'HSBC Live+ 10% CB on restaurant POS & dining apps (shared ₹1,000/mo cap), then HDFC Diners 2X weekend dining.' }
+  ];
+
+  /* ---------- IndexedDB Layer (Shared with index.html) ---------- */
+  function openDB() {
+    return new Promise(resolve => {
+      try {
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = e => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('expenses')) d.createObjectStore('expenses', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('credits')) d.createObjectStore('credits', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'key' });
+          if (!d.objectStoreNames.contains('offers')) d.createObjectStore('offers', { keyPath: 'id' });
+        };
+        req.onsuccess = e => { db = e.target.result; resolve(true); };
+        req.onerror = () => { memFallback = true; resolve(false); };
+      } catch {
+        memFallback = true; resolve(false);
+      }
+    });
+  }
+
+  function idbGetAll(store) {
+    return new Promise(resolve => {
+      if (!db || memFallback) return resolve([]);
+      try {
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      } catch { resolve([]); }
+    });
+  }
+
+  function idbPut(store, item) {
+    return new Promise(resolve => {
+      if (!db || memFallback) return resolve();
+      try {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch { resolve(); }
+    });
+  }
+
+  function idbDelete(store, key) {
+    return new Promise(resolve => {
+      if (!db || memFallback) return resolve();
+      try {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch { resolve(); }
+    });
+  }
+
+  /* ---------- Period Helpers ---------- */
+  function getPeriodWindow(refYM, period) {
+    const [y, m] = refYM.split('-').map(Number);
+    if (period === 'month') {
+      const start = `${y}-${String(m).padStart(2,'0')}-01`;
+      const lastDay = new Date(y, m, 0).getDate();
+      const end = `${y}-${String(m).padStart(2,'0')}-${String(lastDay).padStart(2,'0')}`;
+      return { start, end, label: monthLabel(refYM) };
+    }
+    if (period === 'quarter') {
+      const q = Math.floor((m - 1) / 3);
+      const sm = q * 3 + 1, em = q * 3 + 3;
+      const lastDay = new Date(y, em, 0).getDate();
+      return {
+        start: `${y}-${String(sm).padStart(2,'0')}-01`,
+        end: `${y}-${String(em).padStart(2,'0')}-${String(lastDay).padStart(2,'0')}`,
+        label: `Q${q + 1} ${y}`
+      };
+    }
+    // Indian FY (Apr - Mar) containing refYM
+    const fyStartY = m >= 4 ? y : y - 1;
+    return {
+      start: `${fyStartY}-04-01`,
+      end: `${fyStartY + 1}-03-31`,
+      label: `FY ${fyStartY}-${String(fyStartY + 1).slice(-2)}`
+    };
+  }
+
+  function inRange(iso, start, end) {
+    return iso && iso >= start && iso <= end;
+  }
+
+  /* ---------- Live Card Analytics Engine (Strictly Excluding Returns) ---------- */
+  function computeCardStats(refYM) {
+    const mWin = getPeriodWindow(refYM, 'month');
+    const qWin = getPeriodWindow(refYM, 'quarter');
+    const fyWin = getPeriodWindow(refYM, 'fy');
+    const activeWin = getPeriodWindow(refYM, state.period);
+
+    const stats = {};
+    CARDS.forEach(c => {
+      stats[c.id] = {
+        monthSpend: 0, qtrSpend: 0, fySpend: 0, periodSpend: 0,
+        periodTxns: 0, periodReturns: [], allReturns: [],
+        // Bucket trackers (for refYM month)
+        hsbc10Spend: 0, hsbc15Spend: 0, hsbc0Spend: 0,
+        pp10Spend: 0, pp5Spend: 0, pp1Spend: 0,
+        airtel25Spend: 0, airtel10UtilSpend: 0, airtel10FoodSpend: 0, airtelBaseSpend: 0,
+        dinersEligibleMonth: 0, diners5xMonth: 0, dinersExcludedMonth: 0,
+        sapphiroAmex: 0, sapphiroMC: 0, sapphiroOther: 0,
+        mmtRupay: 0, mmtMC: 0,
+        axisDebitIgnored: 0, sbiUpiIgnored: 0,
+        estRewardPeriod: 0
+      };
+    });
+
+    const allPeriodReturns = [];
+
+    for (const raw of state.expenses) {
+      const bank = String(raw.bank || '').trim();
+      const s = stats[bank];
+      if (!s) continue;
+      const iso = parseDateISO(raw.date);
+      const amt = Number(raw.amount) || 0;
+      if (!iso || amt <= 0) continue;
+
+      const ret = isReturnTx(raw);
+      if (ret) {
+        s.allReturns.push({ ...raw, iso, amt });
+        if (inRange(iso, activeWin.start, activeWin.end)) {
+          s.periodReturns.push({ ...raw, iso, amt });
+          allPeriodReturns.push({ ...raw, iso, amt });
+        }
+        continue; // STRICTLY EXCLUDED from every cap, milestone, waiver, and reward
+      }
+
+      const tc = normType(raw);
+      const tcl = tc.toLowerCase();
+      const reason = String(raw.reason || '').toLowerCase();
+      const cat = String(raw.category || '').toLowerCase();
+      const comm = (String(raw.comments || '') + ' ' + String(raw.additionalNotes || '')).toLowerCase();
+
+      // Bank-specific strict eligibility filters
+      if (bank === 'Axis Debit') {
+        if (tcl !== 'debit') {
+          if (inRange(iso, activeWin.start, activeWin.end)) s.axisDebitIgnored += amt;
+          continue;
+        }
+      }
+      if (bank === 'SBI Debit') {
+        if (tcl === 'upi') {
+          if (inRange(iso, activeWin.start, activeWin.end)) s.sbiUpiIgnored += amt;
+          continue;
+        }
+      }
+
+      const inM = inRange(iso, mWin.start, mWin.end);
+      const inQ = inRange(iso, qWin.start, qWin.end);
+      const inFY = inRange(iso, fyWin.start, fyWin.end);
+      const inP = inRange(iso, activeWin.start, activeWin.end);
+
+      if (inM) s.monthSpend += amt;
+      if (inQ) s.qtrSpend += amt;
+      if (inFY) s.fySpend += amt;
+      if (inP) { s.periodSpend += amt; s.periodTxns++; }
+
+      // Card-specific bucket routing
+      if (bank === 'HSBC Live') {
+        const is10 = tcl === '10%' || tcl === '10.00%' || tcl === '0.1' ||
+          (!tcl && (cat.includes('food') || /swiggy|zomato|instamart|blinkit|bigbasket|dining|dineout|district|vijetha|ratnadeep|zepto/.test(comm)));
+        const is0 = tcl === '0%' || tcl === '0' ||
+          (!tcl && /rent|utilities|transfer|repayment|investment|fuel|petrol|tax|insurance|jewellery|wallet|education/.test(cat + ' ' + reason));
+        if (inM) {
+          if (is10) s.hsbc10Spend += amt;
+          else if (is0) s.hsbc0Spend += amt;
+          else s.hsbc15Spend += amt;
+        }
+        if (inP) {
+          if (is10) s.estRewardPeriod += amt * 0.10;
+          else if (!is0) s.estRewardPeriod += amt * 0.015;
+        }
+      } else if (bank === 'HDFC PhonePe') {
+        const is10 = tcl.includes('phonepe') || (cat.includes('utilit') && comm.includes('phonepe'));
+        const is5 = /5%|amazon|flipkart|swiggy|zomato|uber|myntra/.test(comm) && !tcl.includes('upi');
+        const is1 = tcl.includes('upi') || (!is10 && !is5);
+        if (inM) {
+          if (is10) s.pp10Spend += amt;
+          else if (is5) s.pp5Spend += amt;
+          else if (is1) s.pp1Spend += amt;
+        }
+        if (inP) {
+          if (is10) s.estRewardPeriod += amt * 0.10;
+          else if (is5) s.estRewardPeriod += amt * 0.05;
+          else s.estRewardPeriod += amt * 0.01;
+        }
+      } else if (bank === 'Airtel Axis') {
+        const isAirtel = reason.includes('airtel') || (comm.includes('airtel') && cat.includes('utilit'));
+        const isUtil = !isAirtel && (cat.includes('utilit') || reason.includes('electricity') || reason.includes('recharge'));
+        const isFood10 = (/swiggy|zomato|bigbasket/.test(comm)) && !/instamart|dineout/.test(comm);
+        if (inM) {
+          if (isAirtel) s.airtel25Spend += amt;
+          else if (isUtil) s.airtel10UtilSpend += amt;
+          else if (isFood10) s.airtel10FoodSpend += amt;
+          else s.airtelBaseSpend += amt;
+        }
+        if (inP) {
+          if (isAirtel) s.estRewardPeriod += amt * 0.25;
+          else if (isUtil || isFood10) s.estRewardPeriod += amt * 0.10;
+          else s.estRewardPeriod += amt * 0.01;
+        }
+      } else if (bank === 'HDFC Diners') {
+        const isExcl = /emi|interest|gst|processing/.test(tcl);
+        const is5x = !isExcl && /swiggy|zomato/.test(comm) && !/dineout|instamart/.test(comm);
+        if (inM) {
+          if (isExcl) s.dinersExcludedMonth += amt;
+          else if (is5x) s.diners5xMonth += amt;
+          else s.dinersEligibleMonth += amt;
+        }
+        if (inP && !isExcl) {
+          // May 2026: 4 RP / ₹200 = 2 RP/₹100 (~₹0.50 SmartBuy value = 1%–2%, using conservative ₹0.50/RP = 1% base, 5% on 5X)
+          s.estRewardPeriod += is5x ? (Math.floor(amt / 200) * 20 * 0.5) : (Math.floor(amt / 200) * 4 * 0.5);
+        }
+      } else if (bank === 'Axis Select') {
+        if (inP) s.estRewardPeriod += Math.floor(amt / 200) * 10 * 0.2;
+      } else if (bank === 'ICICI Sapphiro') {
+        if (inP) {
+          if (tcl.includes('amex')) s.sapphiroAmex += amt;
+          else if (tcl.includes('mc')) s.sapphiroMC += amt;
+          else s.sapphiroOther += amt;
+          s.estRewardPeriod += Math.floor(amt / 100) * 2 * 0.25;
+        }
+      } else if (bank === 'ICICI MMT') {
+        if (inP) {
+          if (tcl.includes('rupay') || tcl.includes('upi')) s.mmtRupay += amt;
+          else s.mmtMC += amt;
+          const isMMT = /makemytrip|mmt/.test(comm);
+          s.estRewardPeriod += isMMT ? amt * 0.03 : amt * 0.01;
+        }
+      } else if (bank === 'Axis Debit') {
+        if (inP) s.estRewardPeriod += Math.floor(amt / 200) * 1;
+      } else if (bank === 'SBI Debit') {
+        if (inP) s.estRewardPeriod += Math.floor(amt / 200) * 2 * 0.25;
+      }
+    }
+
+    // Apply monthly reward caps cleanly when viewing Month period
+    if (state.period === 'month') {
+      const h = stats['HSBC Live'];
+      h.estRewardPeriod = Math.min(1000, h.hsbc10Spend * 0.10) + h.hsbc15Spend * 0.015;
+      const p = stats['HDFC PhonePe'];
+      p.estRewardPeriod = Math.min(1000, p.pp10Spend * 0.10) + Math.min(500, p.pp5Spend * 0.05) + Math.min(500, p.pp1Spend * 0.01);
+      const a = stats['Airtel Axis'];
+      a.estRewardPeriod = Math.min(250, a.airtel25Spend * 0.25) + Math.min(250, a.airtel10UtilSpend * 0.10) + Math.min(500, a.airtel10FoodSpend * 0.10) + a.airtelBaseSpend * 0.01;
+    }
+
+    return { stats, allPeriodReturns, activeWin, mWin, qWin, fyWin };
+  }
+
+  /* ---------- Scenario Ranking Engine (Live Cap Aware) ---------- */
+  function rankCardsForScenario(scenId, amt, stats) {
+    const hsbc10Rem = Math.max(0, 10000 - stats['HSBC Live'].hsbc10Spend);
+    const pp10Rem = Math.max(0, 10000 - stats['HDFC PhonePe'].pp10Spend);
+    const pp5Rem = Math.max(0, 10000 - stats['HDFC PhonePe'].pp5Spend);
+    const pp1Rem = Math.max(0, 50000 - stats['HDFC PhonePe'].pp1Spend);
+    const air25Rem = Math.max(0, 1000 - stats['Airtel Axis'].airtel25Spend);
+    const air10URem = Math.max(0, 2500 - stats['Airtel Axis'].airtel10UtilSpend);
+    const air10FRem = Math.max(0, 5000 - stats['Airtel Axis'].airtel10FoodSpend);
+
+    const calcCap = (rate, remSpend, fallbackRate = 0) => {
+      const elig = Math.min(amt, remSpend);
+      const over = Math.max(0, amt - remSpend);
+      return elig * rate + over * fallbackRate;
+    };
+
+    const entries = [];
+    const add = (cardId, back, rateLabel, capText, reason, status = 'ok', warn = false) => {
+      entries.push({ cardId, back: Math.round(back), rateLabel, capText, reason, status, warn });
+    };
+
+    switch (scenId) {
+      case 'swiggy':
+      case 'zomato':
+        add('HSBC Live', calcCap(0.10, hsbc10Rem, 0.015), hsbc10Rem > 0 ? '10% CB' : '1.5% (10% Capped)',
+          `₹${Math.round(hsbc10Rem).toLocaleString('en-IN')} / ₹10,000 left at 10%`,
+          '10% cashback on food delivery & groceries up to ₹1,000/month', hsbc10Rem >= amt ? 'ok' : (hsbc10Rem > 0 ? 'warn' : 'full'));
+        add('Airtel Axis', calcCap(0.10, air10FRem, 0.01), air10FRem > 0 ? '10% CB' : '1% (Capped)',
+          `₹${Math.round(air10FRem).toLocaleString('en-IN')} / ₹5,000 left at 10%`,
+          '10% cashback on Swiggy/Zomato/BigBasket (shared ₹500/mo cap)', air10FRem >= amt ? 'ok' : 'warn');
+        add('HDFC PhonePe', calcCap(0.05, pp5Rem, 0.01), pp5Rem > 0 ? '5% RP' : '1% (Capped)',
+          `₹${Math.round(pp5Rem).toLocaleString('en-IN')} / ₹10,000 left at 5%`,
+          '5% online partner rewards (tag 5% in Comments to track)', pp5Rem >= amt ? 'ok' : 'warn');
+        add('HDFC Diners', Math.floor(amt/200)*20*0.5, '5X RP (~5%)',
+          'SmartBuy / Flight value ₹0.50/RP (May 2026: 4 RP/₹200 base)',
+          '5X RP on Swiggy/Zomato food delivery + ₹1.5L quarterly milestone', 'ok');
+        add('Axis Select', amt * 0.01, '1% + Coupon', 'Swiggy ₹200 off × 2/mo (min ₹500)', 'Check Axis Select Swiggy coupon first', 'ok');
+        break;
+
+      case 'dineout':
+        add('HSBC Live', calcCap(0.10, hsbc10Rem, 0.015), hsbc10Rem > 0 ? '10% CB' : '1.5% (Capped)',
+          `₹${Math.round(hsbc10Rem).toLocaleString('en-IN')} / ₹10,000 left at 10%`,
+          'Earns 10% Dining cashback on Swiggy Dineout (HDFC 5X & Airtel 10% exclude Dineout!)', hsbc10Rem >= amt ? 'ok' : 'warn');
+        add('Axis Select', amt * 0.01, '1% EDGE', '10 EDGE RP / ₹200', 'Reliable fallback + ₹3L annual milestone', 'ok');
+        add('ICICI MMT', amt * 0.01, '1% myCash', 'No cap · FYF ₹3L waiver', '1% myCash toward travel + waiver progress', 'ok');
+        add('HDFC Diners', Math.floor(amt/200)*4*0.5, '1% Base (5X Excl)', 'Dineout excluded from 5X RP', 'Only earns base 4 RP/₹200 on Swiggy Dineout', 'warn');
+        break;
+
+      case 'instamart':
+        add('HSBC Live', calcCap(0.10, hsbc10Rem, 0.015), hsbc10Rem > 0 ? '10% CB' : '1.5% (Capped)',
+          `₹${Math.round(hsbc10Rem).toLocaleString('en-IN')} / ₹10,000 left at 10%`,
+          '10% cashback on groceries & quick-commerce (Airtel Axis excludes Instamart)', hsbc10Rem >= amt ? 'ok' : 'warn');
+        add('HDFC PhonePe', calcCap(0.05, pp5Rem, 0.01), pp5Rem > 0 ? '5% RP' : '1% (Capped)',
+          `₹${Math.round(pp5Rem).toLocaleString('en-IN')} / ₹10,000 left at 5%`,
+          'Best backup once HSBC 10% monthly cap is full', pp5Rem >= amt ? 'ok' : 'warn');
+        add('HDFC Diners', Math.floor(amt/200)*4*0.5, '1% Base RP', '4 RP / ₹200 (May 2026)', 'Counts toward ₹1.5L quarterly milestone', 'ok');
+        add('ICICI MMT', amt * 0.01, '1% myCash', 'Counts toward ₹3L waiver', '1% myCash on retail spends', 'ok');
+        break;
+
+      case 'grocery':
+        add('HSBC Live', calcCap(0.10, hsbc10Rem, 0.015), hsbc10Rem > 0 ? '10% CB' : '1.5% (Capped)',
+          `₹${Math.round(hsbc10Rem).toLocaleString('en-IN')} / ₹10,000 left at 10%`,
+          '10% on BigBasket, Blinkit, Zepto, Ratnadeep & Vijetha', hsbc10Rem >= amt ? 'ok' : 'warn');
+        add('Airtel Axis', calcCap(0.10, air10FRem, 0.01), air10FRem > 0 ? '10% CB (BB)' : '1% (Capped)',
+          `₹${Math.round(air10FRem).toLocaleString('en-IN')} / ₹5,000 left (BigBasket only)`,
+          '10% on BigBasket app/site (Blinkit earns 1%)', air10FRem >= amt ? 'ok' : 'warn');
+        add('Axis Select', amt >= 3000 ? 500 + amt*0.01 : amt*0.01, amt >= 3000 ? '₹500 Off + 1%' : '1% EDGE',
+          'BigBasket ₹500 instant off on ₹3,000+ once/month',
+          amt >= 3000 ? 'Instant ₹500 off triggers on ₹3,000+ BigBasket cart!' : 'Add items to ₹3,000 for ₹500 instant off on BigBasket', 'ok');
+        add('HDFC PhonePe', calcCap(0.05, pp5Rem, 0.01), '5% RP', `₹${Math.round(pp5Rem).toLocaleString('en-IN')} left at 5%`, 'Strong online grocery fallback', 'ok');
+        break;
+
+      case 'dining':
+      case 'district_din':
+        add('HSBC Live', calcCap(0.10, hsbc10Rem, 0.015), hsbc10Rem > 0 ? '10% CB' : '1.5% (Capped)',
+          `₹${Math.round(hsbc10Rem).toLocaleString('en-IN')} / ₹10,000 left at 10%`,
+          '10% CB on restaurant POS, District Dining & EazyDiner', hsbc10Rem >= amt ? 'ok' : 'warn');
+        add('HDFC Diners', Math.floor(amt/200)*8*0.5, '2X Weekend (~2%)', '8 RP / ₹200 on Sat–Sun dining', '2X RP on weekend dining + ₹1.5L qtr milestone', 'ok');
+        add('Axis Select', amt * 0.01, '1% EDGE', 'EazyDiner / District offers', 'Check instant dining discounts on Axis Select', 'ok');
+        add('ICICI Sapphiro', Math.floor(amt/100)*2*0.25, '0.5% + Milestone', '₹75K quarterly lounge target', 'Use if pushing Qtr lounge milestone', 'ok');
+        break;
+
+      case 'airtel':
+        add('Airtel Axis', calcCap(0.25, air25Rem, 0.01), air25Rem > 0 ? '25% CB' : '1% (Capped)',
+          `₹${Math.round(air25Rem).toLocaleString('en-IN')} / ₹1,000 left at 25%`,
+          '25% cashback on Airtel Black, Broadband & Mobile via Airtel Thanks', air25Rem >= amt ? 'ok' : 'warn');
+        add('HDFC PhonePe', calcCap(0.10, pp10Rem, 0.01), pp10Rem > 0 ? '10% RP' : '1% (Capped)',
+          `₹${Math.round(pp10Rem).toLocaleString('en-IN')} / ₹10,000 left at 10%`,
+          '10% RP on PhonePe App recharge/broadband once Airtel 25% cap is full', pp10Rem >= amt ? 'ok' : 'warn');
+        add('HDFC Diners', Math.floor(amt/200)*4*0.5, '1% Base RP', '4 RP / ₹200', 'Fallback for milestone progress', 'ok');
+        break;
+
+      case 'utilities':
+        add('HDFC PhonePe', calcCap(0.10, pp10Rem, 0.01), pp10Rem > 0 ? '10% RP' : '1% (Capped)',
+          `₹${Math.round(pp10Rem).toLocaleString('en-IN')} / ₹10,000 left at 10%`,
+          '10% RP on Electricity, Gas, Water & Recharges via PhonePe App (cap ₹1,000/mo)', pp10Rem >= amt ? 'ok' : 'warn');
+        add('Airtel Axis', calcCap(0.10, air10URem, 0.01), air10URem > 0 ? '10% CB' : '1% (Capped)',
+          `₹${Math.round(air10URem).toLocaleString('en-IN')} / ₹2,500 left at 10%`,
+          '10% CB on Electricity/Gas/Water via Airtel Thanks (cap ₹250/mo)', air10URem >= amt ? 'ok' : 'warn');
+        add('HDFC Diners', Math.floor(amt/200)*4*0.5, '1% Base RP', '4 RP / ₹200 (SmartBuy/PayZapp)', 'Use if both 10% utility caps are exhausted', 'ok');
+        add('HSBC Live', 0, '0% Excluded', 'Utilities excluded from HSBC CB', 'Zero cashback on utilities (tag 0% if used)', 'full', true);
+        break;
+
+      case 'online':
+      case 'amz_flip':
+      case 'uber':
+        add('HDFC PhonePe', calcCap(0.05, pp5Rem, 0.01), pp5Rem > 0 ? '5% RP' : '1% (Capped)',
+          `₹${Math.round(pp5Rem).toLocaleString('en-IN')} / ₹10,000 left at 5%`,
+          scenId === 'uber' ? '5% RP on Uber & select online merchants (cap ₹500/mo)' : '5% RP on Amazon, Flipkart & online partners (cap ₹500/mo)',
+          pp5Rem >= amt ? 'ok' : 'warn');
+        add('HSBC Live', amt * 0.015, '1.5% Unlimited', 'No cap · Counts toward ₹2L waiver',
+          'Unlimited 1.5% cashback on online retail & Uber once 5% cap is full', 'ok');
+        add('HDFC Diners', Math.floor(amt/200)*4*0.5, '1%–2% Base RP', 'SmartBuy vouchers 3X–5X', 'Buy Amazon/Uber vouchers via SmartBuy for 3X–5X RP', 'ok');
+        add('ICICI MMT', amt * 0.01, '1% myCash', 'Counts toward ₹3L FYF waiver', '1% myCash on retail spends', 'ok');
+        add('Axis Select', amt * 0.01, '1% EDGE', '2X on select retail', 'Use for ₹3L annual milestone or instant bank discounts', 'ok');
+        break;
+
+      case 'bms':
+        add('ICICI Sapphiro', Math.min(500, amt / 2) + Math.floor(amt/100)*2*0.25, 'BOGO up to ₹500',
+          '2× / month BOGO (Amex + MC)', 'Up to ₹500 off on 2nd ticket (2×/month) + ₹75K qtr milestone', 'ok');
+        add('HDFC Diners', Math.min(250, amt / 2) + Math.floor(amt/200)*4*0.5, 'BOGO up to ₹250',
+          'Fri–Sun · 2× / month', 'Up to ₹250 off on weekend shows (2×/month)', 'ok');
+        add('Axis Debit', Math.min(350, amt * 0.25), '25% Off (₹350)',
+          'Tag Type of Card = Debit', '25% instant discount up to ₹350 on Axis Priority MasterCard Debit', 'ok');
+        add('HSBC Live', amt * 0.015, '1.5% CB', 'Unlimited fallback', '1.5% cashback if BOGO quotas are used', 'ok');
+        break;
+
+      case 'district_mov':
+        add('Axis Select', Math.min(250, amt * 0.15) + amt * 0.01, 'Promo + 1%', 'Check Axis District offer', 'Frequent Axis instant discounts on District Movies + 1% EDGE RP', 'ok');
+        add('HSBC Live', amt * 0.015, '1.5% CB', 'Unlimited · ₹2L waiver', 'Clean 1.5% unlimited cashback if no bank promo applies', 'ok');
+        add('ICICI Sapphiro', Math.floor(amt/100)*2*0.25, '0.5% + Milestone', '₹75K quarterly lounge target', 'Good when building Sapphiro Qtr spend', 'ok');
+        add('HDFC Diners', Math.floor(amt/200)*4*0.5, '1% Base RP', '4 RP / ₹200', 'Counts toward ₹1.5L quarterly milestone', 'ok');
+        break;
+
+      case 'upi':
+        add('HDFC PhonePe', calcCap(0.01, pp1Rem, 0), pp1Rem > 0 ? '1% UPI RP' : '0% (Capped)',
+          `₹${Math.round(pp1Rem).toLocaleString('en-IN')} / ₹50,000 left at 1%`,
+          '1% Scan & Pay on RuPay Credit UPI (tag 1% UPI in Type of Card)', pp1Rem >= amt ? 'ok' : 'warn');
+        add('ICICI MMT', amt * 0.01, '1% myCash', 'RuPay 4001 · ₹3L waiver', '1% myCash on eligible RuPay 4001 UPI merchants', 'ok');
+        add('HSBC Live', amt * 0.015, '1.5% Tap/POS', 'Physical / Tap & Pay offline', 'If merchant accepts Visa tap/POS (not UPI), HSBC beats 1% UPI!', 'ok');
+        add('Axis Debit', 0, '0% (UPI Excl)', 'Axis Priority ignores UPI', 'Only card swipes (Debit) count for Axis Priority perks', 'warn');
+        break;
+
+      case 'insurance':
+        add('HDFC PhonePe', calcCap(0.10, pp10Rem, 0.01), 'Up to 10% (App)', `Check PhonePe App eligibility`, '10% via PhonePe App utility/insurance biller when supported', 'ok');
+        add('HDFC Diners', Math.floor(amt/200)*4*0.5, '1% Base RP', 'Capped per day · ₹1.5L Qtr', 'Earns base RP + counts toward ₹1.5L quarterly milestone', 'ok');
+        add('ICICI Sapphiro', Math.floor(amt/100)*2*0.25, '0.5% + Lounge', '₹75K quarterly lounge target', 'Counts toward ICICI Sapphiro quarterly lounge spend', 'ok');
+        add('HSBC Live', 0, '0% Excluded', 'Insurance excluded', 'Zero cashback on insurance MCC', 'full', true);
+        break;
+
+      case 'fees':
+      case 'jewellery':
+        add('HDFC Diners', Math.floor(amt/200)*4*0.5, '1% Base RP', '4 RP / ₹200 · ₹1.5L Qtr',
+          scenId === 'jewellery' ? 'Earns base RP + ₹1.5L quarterly milestone (HSBC & Airtel exclude jewellery)' : 'Earns base RP on direct education/exam portals + quarterly milestone', 'ok');
+        add('Axis Select', amt * 0.01, '1% EDGE RP', '₹3L / ₹8L annual milestone', 'Solid alternative for large jewellery/fee spends', 'ok');
+        add('ICICI Sapphiro', Math.floor(amt/100)*2*0.25, '0.5% + Lounge', '₹75K quarterly lounge target', 'Helps unlock quarterly lounge access', 'ok');
+        add('HSBC Live', 0, '0% Excluded', 'Excluded category', 'Zero cashback on Jewellery / Education MCC', 'full', true);
+        break;
+
+      case 'forex':
+        add('HDFC Diners', Math.floor(amt/200)*4*0.5 - amt*0.0236, '2% + GST Markup', 'Net ~-1.36% (lowest markup in stack)', 'Lower forex markup (2%+GST) than Sapphiro/HSBC/Axis (3.5%+GST)', 'warn');
+        add('ICICI Sapphiro', Math.floor(amt/100)*4*0.25 - amt*0.0413, '4 RP/₹100 · 3.5% Fee', '2X intl RP offsets part of 3.5%+GST', 'Wider acceptance (MC/Amex) than Diners globally', 'warn');
+        add('HSBC Live', amt*0.015 - amt*0.0413, '1.5% · 3.5% Fee', 'Visa acceptance worldwide', 'Reliable Visa backup abroad', 'warn');
+        break;
+
+      case 'wallet':
+      case 'rent':
+      case 'govt':
+      case 'fuel':
+        add('Axis Debit', 0, '0% · Zero Surcharge', 'Direct Bank / UPI / Debit',
+          scenId === 'fuel' ? 'Avoid credit card fuel surcharge & 0-RP exclusions' : 'Avoid 1%–2.5% credit card convenience + surcharge fees', 'ok');
+        add('SBI Debit', scenId === 'fuel' ? 0 : Math.floor(amt/200)*2*0.25, '0%–0.25% (≠ UPI)', 'Non-UPI Debit POS/Online',
+          'Zero CC surcharge; earns SBI Rewardz on eligible non-UPI debit spends', 'ok');
+        add('HDFC Diners', -(amt * (scenId === 'fuel' ? 0.01 : 0.015)), 'Fee Penalty', '0 RP + Surcharge',
+          'Not recommended: 0 base RP + bank/gateway surcharge', 'full', true);
+        add('HSBC Live', -(amt * 0.015), '0% Excluded', 'Excluded MCC + Fee',
+          'Excluded from cashback & fee waiver', 'full', true);
+        break;
+    }
+
+    // Sort descending by rupee return (ties preserve priority order)
+    entries.sort((a, b) => b.back - a.back);
+    return entries;
+  }
+
+  /* ---------- Renderers ---------- */
+  function renderScenarioPills() {
+    const mk = s => `<button class="cat-pill ${state.scenarioId === s.id ? 'active' : ''}" data-scen="${s.id}">${ICONS[s.icon] || ''}${esc(s.label)}</button>`;
+    $('rowMajor').innerHTML = SCENARIOS.filter(s => s.row === 'major').map(mk).join('');
+    $('rowMerchant').innerHTML = SCENARIOS.filter(s => s.row === 'merchant').map(mk).join('');
+  }
+
+  function renderStackAdvisor(ctx) {
+    const scen = SCENARIOS.find(s => s.id === state.scenarioId) || SCENARIOS[0];
+    const ranked = rankCardsForScenario(scen.id, state.amount, ctx.stats);
+    const activeEntry = ranked.find(r => r.cardId === state.previewCardId) || ranked[0];
+    const card = CARDS.find(c => c.id === activeEntry.cardId) || CARDS[0];
+
+    const retStr = activeEntry.back > 0
+      ? `${fmtINR(activeEntry.back)} back on ${fmtINR(state.amount)} (${((activeEntry.back / state.amount) * 100).toFixed(1)}%)`
+      : (activeEntry.back < 0
+          ? `~${fmtINR(Math.abs(activeEntry.back))} fee loss on ${fmtINR(state.amount)}`
+          : `₹0 rewards · Zero surcharge on ${fmtINR(state.amount)}`);
+
+    const retCls = activeEntry.back < 0 || activeEntry.warn ? 'warn' : (activeEntry.back === 0 ? 'neutral' : '');
+    const capCls = activeEntry.status === 'full' ? 'full' : (activeEntry.status === 'warn' ? 'warn' : '');
+
+    $('showcaseCol').innerHTML = `
+      <div class="phys-card" style="background:${card.grad}">
+        <div class="phys-top">
+          <div class="phys-bank">
+            <div style="background:rgba(255,255,255,.94);padding:3px 5px;border-radius:7px;display:grid;place-items:center;">${BANK_LOGOS[card.id] || ''}</div>
+            <div>
+              <div class="phys-name">${esc(card.name)}</div>
+              <div class="phys-tier">${esc(card.ltf ? (card.debit ? 'Priority / Global Debit' : 'Lifetime Free') : 'Annual Fee Waiver Tracked')}</div>
+            </div>
+          </div>
+          <span class="phys-rate-badge">${esc(activeEntry.rateLabel)}</span>
+        </div>
+        <div class="phys-mid">${CHIP_SVG}${WAVE_SVG}</div>
+        <div class="phys-bot">
+          <div style="font-size:11px;opacity:.85;letter-spacing:.12em;font-weight:600;">•••• •••• •••• ${card.id === 'ICICI Sapphiro' ? '6001' : (card.id === 'ICICI MMT' ? '4001' : '••••')}</div>
+          <div style="color:#fff;">${NETWORK_SVG[card.network] || ''}</div>
+        </div>
+      </div>
+      <div class="use-title">Use ${esc(card.name)}</div>
+      <div class="use-return num ${retCls}">${retStr}</div>
+      <div class="use-sub">${esc(activeEntry.reason)}</div>
+      <div class="use-cap-pill num ${capCls}">${esc(activeEntry.capText)}</div>
+      ${scen.alert ? `<div class="scenario-alert ${scen.danger ? 'danger' : ''}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div>${esc(scen.alert)}</div>
+      </div>` : ''}
+    `;
+
+    $('restList').innerHTML = ranked.map((r, i) => {
+      const c = CARDS.find(x => x.id === r.cardId);
+      const isSel = r.cardId === activeEntry.cardId;
+      const amtCls = r.back < 0 || r.warn ? 'warn' : (r.back === 0 ? 'muted' : '');
+      const amtTxt = r.back > 0 ? `+${fmtINR(r.back)}` : (r.back < 0 ? `-${fmtINR(Math.abs(r.back))}` : '₹0');
+      return `<button class="rest-item ${isSel ? 'selected' : ''}" data-preview="${esc(r.cardId)}">
+        <span class="rest-rank">${i + 1}</span>
+        <div class="rest-mini-card" style="background:${c.grad}">${esc(c.short)}</div>
+        <div class="rest-info">
+          <div class="rest-name">${esc(c.name)} ${i === 0 ? '<span class="tag tag-ltf">Best</span>' : ''}</div>
+          <div class="rest-note">${esc(r.capText)}</div>
+        </div>
+        <div class="rest-val num">
+          <div class="rest-amt ${amtCls}">${amtTxt}</div>
+          <div class="rest-pct">${esc(r.rateLabel)}</div>
+        </div>
+      </button>`;
+    }).join('');
+  }
+
+  function barHTML(label, val, max, color, suffix = '') {
+    const pct = max > 0 ? clamp((val / max) * 100, 0, 100) : 0;
+    return `<div class="bar-row">
+      <div class="bar-head">
+        <span class="bar-lbl">${label}</span>
+        <span class="bar-val num">${fmtINR(val)} / ${fmtINR(max)} ${suffix ? `(${suffix})` : `(${Math.round(pct)}%)`}</span>
+      </div>
+      <div class="track"><div class="fill" style="width:${pct}%;background:${color}"></div></div>
+    </div>`;
+  }
+
+  function renderNineCards(ctx) {
+    // Return exclusion banner
+    const totRetAmt = ctx.allPeriodReturns.reduce((a, b) => a + b.amt, 0);
+    if (ctx.allPeriodReturns.length > 0) {
+      $('returnBannerText').innerHTML = `<span class="return-badge">${ctx.allPeriodReturns.length} Returned Excluded</span>
+        <span><strong class="num">${fmtINR(totRetAmt)}</strong> tagged <code>Return</code> in <strong>${esc(ctx.activeWin.label)}</strong> removed from all card caps &amp; milestones.</span>`;
+      $('btnInspectReturns').style.display = 'inline-flex';
+    } else {
+      $('returnBannerText').innerHTML = `<span class="return-badge ok">0 Returns in ${esc(ctx.activeWin.label)}</span>
+        <span>Any row tagged <code>Return</code> in Column 17 (<em>Grouping &amp; Return Flag</em>) is automatically excluded from milestones &amp; caps.</span>`;
+      $('btnInspectReturns').style.display = 'none';
+    }
+
+    // Populate returns modal
+    $('returnsTbody').innerHTML = ctx.allPeriodReturns.map(r => `
+      <tr>
+        <td class="num">${esc(r.iso)}</td>
+        <td><strong>${esc(r.bank)}</strong>${r.typeOfCard ? ` <span class="tag tag-net">${esc(r.typeOfCard)}</span>` : ''}</td>
+        <td>${esc(r.reason)}${r.comments ? ` · <span style="color:var(--text-3)">${esc(r.comments)}</span>` : ''}</td>
+        <td class="r num" style="font-weight:700;color:var(--rose);">${fmtINR(r.amt)}</td>
+      </tr>`).join('');
+
+    // Render 9 cards
+    $('cardsGrid').innerHTML = CARDS.map(c => {
+      const s = ctx.stats[c.id];
+      const retCount = s.periodReturns.length;
+      const retAmt = s.periodReturns.reduce((a, b) => a + b.amt, 0);
+
+      let bars = '';
+      let subPills = '';
+
+      if (c.id === 'HSBC Live') {
+        bars += barHTML('10% Monthly Cap (Dining/Groceries)', s.hsbc10Spend, 10000, '#db0011', `${fmtINR(Math.min(1000, s.hsbc10Spend * 0.1))} CB`);
+        bars += barHTML(`FY Fee Waiver (${ctx.fyWin.label})`, s.fySpend, 200000, '#059669');
+        subPills = `<span class="sub-pill num">10%: ${fmtINR(s.hsbc10Spend)}</span>
+          <span class="sub-pill num">1.5%: ${fmtINR(s.hsbc15Spend)}</span>
+          <span class="sub-pill num">0% Excl: ${fmtINR(s.hsbc0Spend)}</span>`;
+      } else if (c.id === 'HDFC PhonePe') {
+        bars += barHTML('10% PhonePe App Utilities (Mo)', s.pp10Spend, 10000, '#5f259f', `${fmtINR(Math.min(1000, s.pp10Spend * 0.1))} RP`);
+        bars += barHTML('5% Online Partners (Mo)', s.pp5Spend, 10000, '#7c3aed', `${fmtINR(Math.min(500, s.pp5Spend * 0.05))} RP`);
+        bars += barHTML('1% Scan & Pay UPI (Mo)', s.pp1Spend, 50000, '#2563eb', `${fmtINR(Math.min(500, s.pp1Spend * 0.01))} RP`);
+      } else if (c.id === 'Airtel Axis') {
+        bars += barHTML('25% Airtel Bills (Mo)', s.airtel25Spend, 1000, '#e40000', `${fmtINR(Math.min(250, s.airtel25Spend * 0.25))} CB`);
+        bars += barHTML('10% Utilities · Airtel Thanks (Mo)', s.airtel10UtilSpend, 2500, '#d97706', `${fmtINR(Math.min(250, s.airtel10UtilSpend * 0.1))} CB`);
+        bars += barHTML('10% Swiggy / Zomato / BB (Mo)', s.airtel10FoodSpend, 5000, '#97144d', `${fmtINR(Math.min(500, s.airtel10FoodSpend * 0.1))} CB`);
+        bars += barHTML(`FY Fee Waiver (${ctx.fyWin.label})`, s.fySpend, 200000, '#059669');
+      } else if (c.id === 'HDFC Diners') {
+        bars += barHTML(`Quarterly Milestone (${ctx.qWin.label})`, s.qtrSpend, 150000, '#004c8f', '₹1.5K Voucher');
+        subPills = `<span class="sub-pill num">Mo Eligible: ${fmtINR(s.dinersEligibleMonth)}</span>
+          <span class="sub-pill num">Mo 5X Food: ${fmtINR(s.diners5xMonth)}</span>
+          ${s.dinersExcludedMonth ? `<span class="sub-pill num" style="color:var(--amber)">EMI/Fee Excl: ${fmtINR(s.dinersExcludedMonth)}</span>` : ''}`;
+      } else if (c.id === 'Axis Select') {
+        bars += barHTML(`FY Milestone 1 (${ctx.fyWin.label})`, s.fySpend, 300000, '#97144d', '+5,000 RP');
+        bars += barHTML(`FY Milestone 2 (${ctx.fyWin.label})`, s.fySpend, 800000, '#be185d', '+10,000 RP');
+      } else if (c.id === 'ICICI Sapphiro') {
+        bars += barHTML(`Quarterly Lounge Unlock (${ctx.qWin.label})`, s.qtrSpend, 75000, '#0284c7', 'Excl. Returns');
+        subPills = `<span class="sub-pill num">Amex 6001: ${fmtINR(s.sapphiroAmex)}</span>
+          <span class="sub-pill num">MC 7009: ${fmtINR(s.sapphiroMC)}</span>
+          ${s.sapphiroOther ? `<span class="sub-pill num">Untagged: ${fmtINR(s.sapphiroOther)}</span>` : ''}`;
+      } else if (c.id === 'ICICI MMT') {
+        bars += barHTML(`FY Fee Waiver (${ctx.fyWin.label})`, s.fySpend, 300000, '#e11d48', 'FYF Waiver');
+        subPills = `<span class="sub-pill num">MasterCard: ${fmtINR(s.mmtMC)}</span>
+          <span class="sub-pill num">RuPay 4001 / UPI: ${fmtINR(s.mmtRupay)}</span>`;
+      } else if (c.id === 'Axis Debit') {
+        bars += barHTML(`Quarterly Debit Spend (${ctx.qWin.label})`, s.qtrSpend, 5000, '#4c1d95', 'Type = Debit Only');
+        subPills = `<span class="sub-pill num">Eligible Debit: ${fmtINR(s.periodSpend)}</span>
+          <span class="sub-pill num" style="color:var(--text-3)">Non-Debit Ignored: ${fmtINR(s.axisDebitIgnored)}</span>`;
+      } else if (c.id === 'SBI Debit') {
+        bars += barHTML(`Quarterly Non-UPI Spend (${ctx.qWin.label})`, s.qtrSpend, 25000, '#0284c7', 'Type ≠ UPI');
+        subPills = `<span class="sub-pill num">Non-UPI Eligible: ${fmtINR(s.periodSpend)}</span>
+          <span class="sub-pill num" style="color:var(--text-3)">UPI Ignored: ${fmtINR(s.sbiUpiIgnored)}</span>`;
+      }
+
+      return `<article class="c-tile">
+        <div class="c-accent" style="background:${c.accent}"></div>
+        <div class="c-body">
+          <div class="c-head">
+            <div class="c-id">
+              <div class="c-logo-box">${BANK_LOGOS[c.id]}</div>
+              <div>
+                <div class="c-name">${esc(c.name)}</div>
+                <div class="c-meta">
+                  <span class="tag ${c.debit ? 'tag-debit' : (c.ltf ? 'tag-ltf' : 'tag-fee')}">${esc(c.debit ? 'Debit' : (c.ltf ? 'LTF' : 'Fee Waiver'))}</span>
+                  <span class="tag tag-net">${esc(c.network)}</span>
+                  ${retCount ? `<span class="tag tag-ret">-${fmtINR(retAmt)} Return</span>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="c-kpis">
+            <div>
+              <div class="c-kpi-lbl">${esc(ctx.activeWin.label)}</div>
+              <div class="c-kpi-val num">${fmtINR(s.periodSpend)}</div>
+            </div>
+            <div>
+              <div class="c-kpi-lbl">Est. Rewards</div>
+              <div class="c-kpi-val num em">${fmtINR(s.estRewardPeriod)}</div>
+            </div>
+            <div>
+              <div class="c-kpi-lbl">Txns</div>
+              <div class="c-kpi-val num">${s.periodTxns}</div>
+            </div>
+          </div>
+
+          <div class="bars">${bars}</div>
+          ${subPills ? `<div class="sub-pills">${subPills}</div>` : ''}
+          <div class="c-rules">${c.rules}</div>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  function renderOffers() {
+    if (!state.offers.length) {
+      $('offersGrid').innerHTML = `<div class="offer-card" style="grid-column:1/-1;color:var(--text-3);text-align:center;padding:24px;">
+        No targeted email offers saved yet. Click <strong>+ Add Email Offer</strong> to track bank-specific spend targets (automatically excludes <code>Return</code> rows).
+      </div>`;
+      return;
+    }
+
+    $('offersGrid').innerHTML = state.offers.map(of => {
+      const card = CARDS.find(c => c.id === of.cardId) || CARDS[0];
+      let spent = 0;
+      for (const tx of state.expenses) {
+        if (isReturnTx(tx)) continue;
+        if (String(tx.bank || '').trim() !== of.cardId) continue;
+        if (of.cardId === 'Axis Debit' && normTypeLow(tx) !== 'debit') continue;
+        if (of.cardId === 'SBI Debit' && normTypeLow(tx) === 'upi') continue;
+        const iso = parseDateISO(tx.date);
+        if (inRange(iso, of.start, of.end)) spent += (Number(tx.amount) || 0);
+      }
+      const pct = of.target > 0 ? clamp((spent / of.target) * 100, 0, 100) : 0;
+      const done = spent >= of.target;
+      return `<div class="offer-card">
+        <div class="offer-top">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="c-logo-box" style="width:34px;height:34px;">${BANK_LOGOS[card.id] || ''}</div>
+            <div>
+              <div class="offer-title">${esc(of.title)}</div>
+              <div class="offer-meta">${esc(card.name)} · ${esc(of.start)} → ${esc(of.end)} · Reward: <strong>${esc(of.reward)}</strong></div>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-sm" data-del-offer="${esc(of.id)}" title="Delete Offer">✕</button>
+        </div>
+        ${barHTML(done ? 'Target Achieved!' : `Remaining: ${fmtINR(Math.max(0, of.target - spent))}`, spent, of.target, done ? '#059669' : card.accent)}
+      </div>`;
+    }).join('');
+  }
+
+  function renderAll() {
+    const ctx = computeCardStats(state.refMonth);
+    renderScenarioPills();
+    renderStackAdvisor(ctx);
+    renderNineCards(ctx);
+    renderOffers();
+    $('dbStatusSide').textContent = `${state.expenses.length.toLocaleString('en-IN')} expenses synced`;
+  }
+
+  /* ---------- Month Selector Init ---------- */
+  function syncMonthSelector() {
+    const months = new Set();
+    const nowYM = new Date().toISOString().slice(0, 7);
+    months.add(nowYM);
+    state.expenses.forEach(tx => {
+      const iso = parseDateISO(tx.date);
+      if (iso) months.add(iso.slice(0, 7));
+    });
+    const sorted = Array.from(months).sort().reverse();
+    if (!state.refMonth || !months.has(state.refMonth)) {
+      // Pick latest month with data, or current month
+      const dataMonths = sorted.filter(ym => state.expenses.some(tx => parseDateISO(tx.date).startsWith(ym)));
+      state.refMonth = dataMonths[0] || nowYM;
+    }
+    $('refMonthSel').innerHTML = sorted.map(ym => `<option value="${ym}" ${ym === state.refMonth ? 'selected' : ''}>${monthLabel(ym)}</option>`).join('');
+  }
+
+  /* ---------- Demo Data (Mirrors Dec 2026 Schema + Return Exclusions) ---------- */
+  async function loadDemoData() {
+    const demo = [
+      { id:'d1', sNo:1, reason:'Groceries', category:'Food & Dining', paidBy:'Self', amount:4200, bank:'HSBC Live', date:'2026-12-04', time:'7:30 PM', myShare:2100, comments:'Swiggy Instamart', additionalNotes:'Weekly groceries', month:'Dec-26', selfFlag:1, splitwiseFlag:1, typeOfCard:'10%', people:'Madhu; Akhil', groupReturn:'' },
+      { id:'d2', sNo:2, reason:'Dinner', category:'Food & Dining', paidBy:'Self', amount:3650, bank:'HSBC Live', date:'2026-12-11', time:'9:15 PM', myShare:1217, comments:'District Dining', additionalNotes:'Raasta dinner', month:'Dec-26', selfFlag:1, splitwiseFlag:1, typeOfCard:'10%', people:'Madhu; Varshith', groupReturn:'' },
+      { id:'d3', sNo:3, reason:'Airtel Broadband', category:'Utilities / Bills', paidBy:'Self', amount:1179, bank:'Airtel Axis', date:'2026-12-05', time:'10:00 AM', myShare:1179, comments:'Airtel Thanks', additionalNotes:'Airtel Black', month:'Dec-26', selfFlag:0, splitwiseFlag:'', typeOfCard:'', people:'', groupReturn:'' },
+      { id:'d4', sNo:4, reason:'Electricity Bill', category:'Utilities / Bills', paidBy:'Self', amount:2480, bank:'HDFC PhonePe', date:'2026-12-08', time:'11:15 AM', myShare:827, comments:'PhonePe', additionalNotes:'Flat electricity', month:'Dec-26', selfFlag:1, splitwiseFlag:1, typeOfCard:'PhonePe App', people:'Madhu; Akhil', groupReturn:'' },
+      { id:'d5', sNo:5, reason:'Toiletries', category:'Personal Care', paidBy:'Self', amount:643, bank:'HDFC PhonePe', date:'2026-12-29', time:'4:00 PM', myShare:643, comments:'Ratnadeep', additionalNotes:'', month:'Dec-26', selfFlag:0, splitwiseFlag:'', typeOfCard:'1% UPI', people:'', groupReturn:'' },
+      { id:'d6', sNo:6, reason:'Flight', category:'Travel', paidBy:'Self', amount:14800, bank:'HDFC Diners', date:'2026-12-09', time:'8:00 PM', myShare:14800, comments:'SmartBuy', additionalNotes:'BLR round trip', month:'Dec-26', selfFlag:0, splitwiseFlag:'', typeOfCard:'', people:'', groupReturn:'Varkhala Trip' },
+      { id:'d7', sNo:7, reason:'General Shopping', category:'Shopping', paidBy:'Self', amount:26383, bank:'ICICI Sapphiro', date:'2026-10-10', time:'1:30 PM', myShare:0, comments:'Flipkart', additionalNotes:'Returned order', month:'Oct-26', selfFlag:1, splitwiseFlag:'', typeOfCard:'Amex 6001', people:'', groupReturn:'Return' },
+      { id:'d8', sNo:8, reason:'General Shopping', category:'Shopping', paidBy:'Self', amount:6933, bank:'ICICI Sapphiro', date:'2026-10-22', time:'5:15 PM', myShare:0, comments:'Amazon', additionalNotes:'Returned item', month:'Oct-26', selfFlag:1, splitwiseFlag:'', typeOfCard:'MC 7009', people:'', groupReturn:'Return' },
+      { id:'d9', sNo:9, reason:'Groceries', category:'Food & Dining', paidBy:'Self', amount:18450, bank:'ICICI Sapphiro', date:'2026-12-18', time:'11:00 AM', myShare:9225, comments:'BookMyShow + Retail', additionalNotes:'', month:'Dec-26', selfFlag:1, splitwiseFlag:'', typeOfCard:'MC 7009', people:'Akhil', groupReturn:'' },
+      { id:'d10', sNo:10, reason:'Movies', category:'Entertainment', paidBy:'Self', amount:520, bank:'Axis Debit', date:'2026-12-30', time:'2:15 PM', myShare:260, comments:'BookMyShow', additionalNotes:'Irandu Vaanam', month:'Dec-26', selfFlag:1, splitwiseFlag:'', typeOfCard:'Debit', people:'Varshith', groupReturn:'' },
+      { id:'d11', sNo:11, reason:'Coffee', category:'Food & Dining', paidBy:'Self', amount:40, bank:'Axis Debit', date:'2026-12-29', time:'6:30 PM', myShare:20, comments:'Doubleshot Cafe', additionalNotes:'Ignored UPI', month:'Dec-26', selfFlag:1, splitwiseFlag:1, typeOfCard:'UPI', people:'Madhu', groupReturn:'' },
+      { id:'d12', sNo:12, reason:'Train', category:'Travel', paidBy:'Self', amount:6212, bank:'ICICI MMT', date:'2026-12-22', time:'4:45 PM', myShare:6212, comments:'MakeMyTrip', additionalNotes:'Hotel + Train', month:'Dec-26', selfFlag:0, splitwiseFlag:'', typeOfCard:'Rupay 4001', people:'', groupReturn:'Srisailam Trip' },
+      { id:'d13', sNo:13, reason:'Civil & Infra', category:'House Construction', paidBy:'Self', amount:15000, bank:'SBI Debit', date:'2026-12-14', time:'12:00 PM', myShare:15000, comments:'Hardware', additionalNotes:'Debit POS', month:'Dec-26', selfFlag:0, splitwiseFlag:'', typeOfCard:'', people:'', groupReturn:'' }
+    ];
+    for (const item of demo) await idbPut('expenses', item);
+    state.expenses = memFallback ? demo : await idbGetAll('expenses');
+    if (!state.offers.length) {
+      const defOffer = { id: 'of-demo-1', cardId: 'HDFC Diners', title: 'Q4 Targeted Email: Spend ₹50,000 → ₹1,500 Amazon Voucher', target: 50000, reward: '₹1,500 Voucher', start: '2026-10-01', end: '2026-12-31' };
+      await idbPut('offers', defOffer);
+      state.offers = memFallback ? [defOffer] : await idbGetAll('offers');
+    }
+    state.refMonth = '2026-12';
+    state.period = 'quarter';
+    document.querySelectorAll('#periodSeg button').forEach(b => b.classList.toggle('active', b.dataset.p === 'quarter'));
+    syncMonthSelector();
+    renderAll();
+    toast('Demo data loaded (Q4 2026 · 2 Sapphiro Returns excluded)');
+  }
+
+  /* ---------- Event Wiring ---------- */
+  function bindEvents() {
+    document.addEventListener('click', async e => {
+      const pill = e.target.closest('.cat-pill');
+      if (pill) {
+        state.scenarioId = pill.dataset.scen;
+        state.previewCardId = null;
+        renderAll();
+        return;
+      }
+      const amtBtn = e.target.closest('.amt-pill');
+      if (amtBtn) {
+        state.amount = Number(amtBtn.dataset.amt) || 1000;
+        $('customAmt').value = '';
+        document.querySelectorAll('.amt-pill').forEach(b => b.classList.toggle('active', b === amtBtn));
+        renderAll();
+        return;
+      }
+      const prevBtn = e.target.closest('[data-preview]');
+      if (prevBtn) {
+        state.previewCardId = prevBtn.dataset.preview;
+        renderAll();
+        return;
+      }
+      const pBtn = e.target.closest('#periodSeg button');
+      if (pBtn) {
+        state.period = pBtn.dataset.p;
+        document.querySelectorAll('#periodSeg button').forEach(b => b.classList.toggle('active', b === pBtn));
+        renderAll();
+        return;
+      }
+      const delOf = e.target.closest('[data-del-offer]');
+      if (delOf) {
+        const id = delOf.dataset.delOffer;
+        await idbDelete('offers', id);
+        state.offers = state.offers.filter(o => o.id !== id);
+        renderOffers();
+        toast('Offer removed');
+      }
+    });
+
+    $('customAmt').addEventListener('input', e => {
+      const v = Number(e.target.value);
+      if (v > 0) {
+        state.amount = v;
+        document.querySelectorAll('.amt-pill').forEach(b => b.classList.remove('active'));
+        renderAll();
+      }
+    });
+
+    $('refMonthSel').addEventListener('change', e => {
+      state.refMonth = e.target.value;
+      renderAll();
+    });
+
+    $('btnDemo').addEventListener('click', loadDemoData);
+
+    const openOfferModal = () => {
+      $('ofCard').innerHTML = CARDS.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+      const today = new Date().toISOString().slice(0, 10);
+      $('ofStart').value = today.slice(0, 8) + '01';
+      $('ofEnd').value = today;
+      $('ofTitle').value = ''; $('ofTarget').value = ''; $('ofReward').value = '';
+      $('offerModal').classList.add('open');
+    };
+    $('btnAddOffer').addEventListener('click', openOfferModal);
+    $('btnAddOffer2').addEventListener('click', openOfferModal);
+    $('closeOfferModal').addEventListener('click', () => $('offerModal').classList.remove('open'));
+    $('cancelOfferModal').addEventListener('click', () => $('offerModal').classList.remove('open'));
+    $('saveOfferBtn').addEventListener('click', async () => {
+      const title = $('ofTitle').value.trim();
+      const target = Number($('ofTarget').value);
+      if (!title || !(target > 0)) return toast('Enter an offer title & target spend');
+      const item = {
+        id: 'of-' + Date.now(),
+        cardId: $('ofCard').value,
+        title, target,
+        reward: $('ofReward').value.trim() || 'Bonus Reward',
+        start: $('ofStart').value,
+        end: $('ofEnd').value
+      };
+      await idbPut('offers', item);
+      state.offers.push(item);
+      $('offerModal').classList.remove('open');
+      renderOffers();
+      toast('Targeted offer saved');
+    });
+
+    $('btnInspectReturns').addEventListener('click', () => $('returnsModal').classList.add('open'));
+    $('closeReturnsModal').addEventListener('click', () => $('returnsModal').classList.remove('open'));
+    document.querySelectorAll('.modal-back').forEach(mb => {
+      mb.addEventListener('click', e => { if (e.target === mb) mb.classList.remove('open'); });
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.querySelectorAll('.modal-back.open').forEach(m => m.classList.remove('open'));
+    });
+  }
+
+  /* ---------- Boot ---------- */
+  async function init() {
+    await openDB();
+    state.expenses = await idbGetAll('expenses');
+    state.offers = await idbGetAll('offers');
+    syncMonthSelector();
+    bindEvents();
+    renderAll();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
