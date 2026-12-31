@@ -156,12 +156,16 @@ button { cursor: pointer; }
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
 }
 .inp, .sel {
-  width: 100%; height: 40px; border: 1px solid var(--border); border-radius: 10px;
-  padding: 0 12px; background: var(--surface); font-size: 14px;
+  width: 100%; height: 38px; border: 1px solid var(--border); border-radius: 10px;
+  padding: 0 11px; background: var(--surface); font-size: 13.5px; font-weight: 500;
   transition: border-color .15s, box-shadow .15s;
 }
+.inp::placeholder, .p-amt-inp::placeholder {
+  font-size: 12px; font-weight: 400; color: #94a3b8; opacity: 1;
+}
 .inp:focus, .sel:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
-.inp-lg { height: 46px; font-size: 18px; font-weight: 800; }
+.inp-lg { height: 42px; font-size: 16px; font-weight: 700; }
+.inp-lg::placeholder { font-size: 12.5px; font-weight: 400; }
 .auto-pill {
   display: inline-flex; align-items: center; gap: 4px;
   padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
@@ -378,8 +382,9 @@ table.tbl tr:hover td { background: #fafbff; }
 }
 .ac-opt:hover .ac-opt-sub, .ac-opt.hi .ac-opt-sub { background: rgba(37,99,235,.12); color: var(--accent); }
 @media (max-width: 767px) {
-  .inp, .sel { font-size: 16px; min-height: 42px; }
-  .inp-lg { font-size: 19px; height: 48px; }
+  .inp, .sel { font-size: 13.5px; min-height: 38px; }
+  .inp-lg { font-size: 16px; height: 42px; }
+  .hide-mob { display: none; }
 }
 
 @media (min-width: 768px) {
@@ -453,7 +458,7 @@ table.tbl tr:hover td { background: #fafbff; }
                 <button class="active" data-mode="expense">Expense (17-Col)</button>
                 <button data-mode="credit">Credit / Inflow</button>
               </div>
-              <span class="card-sub">Ctrl+Enter to save</span>
+              <span class="card-sub hide-mob">Ctrl+Enter to save</span>
             </div>
 
             <!-- EXPENSE FORM -->
@@ -462,7 +467,7 @@ table.tbl tr:hover td { background: #fafbff; }
                 <div class="field">
                   <label>Reason <span class="auto-pill" id="autoCatBadge">Category: Auto</span></label>
                   <div class="ac-wrap">
-                    <input class="inp" id="fReason" placeholder="Tap or type (e.g., Dinner, Groceries, Train)" required>
+                    <input class="inp" id="fReason" placeholder="Select or type" required>
                     <button type="button" class="ac-clear" data-clear="fReason" aria-label="Clear">✕</button>
                     <div class="ac-menu" id="ac-fReason"></div>
                   </div>
@@ -473,7 +478,7 @@ table.tbl tr:hover td { background: #fafbff; }
                     <span>Amount (₹) <span class="auto-pill" id="amtMathPreview" style="display:none;"></span></span>
                     <span class="auto-pill em" id="autoSelfFlagBadge">Self Flag: 0</span>
                   </label>
-                  <input class="inp inp-lg num" id="fAmount" type="text" placeholder="0 or 990/4-330/3+20" required>
+                  <input class="inp inp-lg num" id="fAmount" type="text" placeholder="" required>
                 </div>
 
                 <!-- My Share & Split Among (Right near Amount) -->
@@ -492,8 +497,8 @@ table.tbl tr:hover td { background: #fafbff; }
                   <div class="sub-box" id="splitDetailsBox" style="display:none;">
                     <div class="f-grid">
                       <div class="field">
-                        <label>My Share (math e.g. 990/4-330/3+20)</label>
-                        <input class="inp num" id="fMyShare" type="text" placeholder="e.g., 250 or 990/4-330/3+20">
+                        <label>My Share (₹)</label>
+                        <input class="inp num" id="fMyShare" type="text" placeholder="">
                       </div>
                       <div class="field">
                         <label>Splitwise Flag</label>
@@ -516,7 +521,7 @@ table.tbl tr:hover td { background: #fafbff; }
                       <div class="chip-wrap" id="friendFreqChips"></div>
                       <div style="display:flex;gap:6px;margin-top:4px;align-items:center;">
                         <div class="ac-wrap" style="flex:1;">
-                          <input class="inp" id="fAddPersonInp" placeholder="Tap or type friend name to add" style="height:38px;">
+                          <input class="inp" id="fAddPersonInp" placeholder="Search friend" style="height:38px;">
                           <button type="button" class="ac-clear" data-clear="fAddPersonInp" aria-label="Clear">✕</button>
                           <div class="ac-menu" id="ac-fAddPersonInp"></div>
                         </div>
@@ -542,7 +547,7 @@ table.tbl tr:hover td { background: #fafbff; }
                   <label>Paid By <span class="auto-pill em" id="paidByStatus">Self</span></label>
                   <div class="chip-wrap" id="paidByChips" style="margin-bottom:6px;"></div>
                   <div class="ac-wrap">
-                    <input class="inp" id="fPaidBy" value="" placeholder="Leave blank for Self, or type friend name">
+                    <input class="inp" id="fPaidBy" value="" placeholder="Friend name (blank = Self)">
                     <button type="button" class="ac-clear" data-clear="fPaidBy" aria-label="Clear">✕</button>
                     <div class="ac-menu" id="ac-fPaidBy"></div>
                   </div>
@@ -558,7 +563,7 @@ table.tbl tr:hover td { background: #fafbff; }
                 <div class="field f-full" id="cardTypeWrap" style="display:none;">
                   <label>Type of Card / Rate Tag <span style="font-weight:500;color:var(--text-3);" id="cardTypeHint"></span></label>
                   <div class="chip-wrap" id="cardTypeChips" style="margin-bottom:6px;"></div>
-                  <input class="inp" id="fTypeOfCard" placeholder="Optional sub-type (e.g., 10%, Debit, UPI, Amex 6001)">
+                  <input class="inp" id="fTypeOfCard" placeholder="">
                 </div>
 
                 <!-- Date & 15-min Rounded Time (always 2-col) -->
@@ -569,7 +574,7 @@ table.tbl tr:hover td { background: #fafbff; }
                   </div>
                   <div class="field">
                     <label>Time (15-min)</label>
-                    <input class="inp num" id="fTime" placeholder="e.g., 7:30 PM">
+                    <input class="inp num" id="fTime" placeholder="">
                   </div>
                 </div>
 
@@ -577,7 +582,7 @@ table.tbl tr:hover td { background: #fafbff; }
                 <div class="field">
                   <label>Comments (Merchant / Platform)</label>
                   <div class="ac-wrap">
-                    <input class="inp" id="fComments" placeholder="Tap or type (e.g., Swiggy, BookMyShow, Hunger Box)">
+                    <input class="inp" id="fComments" placeholder="">
                     <button type="button" class="ac-clear" data-clear="fComments" aria-label="Clear">✕</button>
                     <div class="ac-menu" id="ac-fComments"></div>
                   </div>
@@ -585,7 +590,7 @@ table.tbl tr:hover td { background: #fafbff; }
                 <div class="field">
                   <label>Additional Notes</label>
                   <div class="ac-wrap">
-                    <input class="inp" id="fNotes" placeholder="Optional item or context">
+                    <input class="inp" id="fNotes" placeholder="">
                     <button type="button" class="ac-clear" data-clear="fNotes" aria-label="Clear">✕</button>
                     <div class="ac-menu" id="ac-fNotes"></div>
                   </div>
@@ -599,7 +604,7 @@ table.tbl tr:hover td { background: #fafbff; }
                   </label>
                   <div class="chip-wrap" id="groupChips" style="margin-bottom:6px;"></div>
                   <div class="ac-wrap">
-                    <input class="inp" id="fGroupReturn" placeholder="Type or pick a Trip / Event group (leave blank if none)">
+                    <input class="inp" id="fGroupReturn" placeholder="Trip / Event name">
                     <button type="button" class="ac-clear" data-clear="fGroupReturn" aria-label="Clear">✕</button>
                     <div class="ac-menu" id="ac-fGroupReturn"></div>
                   </div>
@@ -618,19 +623,19 @@ table.tbl tr:hover td { background: #fafbff; }
                 <div class="field">
                   <label>Source / Type</label>
                   <div class="ac-wrap">
-                    <input class="inp" id="cSource" placeholder="Tap or type (e.g., Salary, Friend Settlement)" required>
+                    <input class="inp" id="cSource" placeholder="Select or type" required>
                     <button type="button" class="ac-clear" data-clear="cSource" aria-label="Clear">✕</button>
                     <div class="ac-menu" id="ac-cSource"></div>
                   </div>
                 </div>
                 <div class="field">
                   <label>Amount (₹) <span class="auto-pill" id="cAmtMathPreview" style="display:none;"></span></label>
-                  <input class="inp inp-lg num" id="cAmount" type="text" placeholder="0 or 5000+1200" required>
+                  <input class="inp inp-lg num" id="cAmount" type="text" placeholder="" required>
                 </div>
                 <div class="field">
                   <label>Received From (Person / Org)</label>
                   <div class="ac-wrap">
-                    <input class="inp" id="cFrom" placeholder="e.g., Accordion India, Madhu, Akhil" required>
+                    <input class="inp" id="cFrom" placeholder="" required>
                     <button type="button" class="ac-clear" data-clear="cFrom" aria-label="Clear">✕</button>
                     <div class="ac-menu" id="ac-cFrom"></div>
                   </div>
@@ -642,15 +647,15 @@ table.tbl tr:hover td { background: #fafbff; }
                 <div class="field f-full">
                   <label>Bank Received In <span class="card-sub">Auto-learned from CSV &amp; entries</span></label>
                   <div class="chip-wrap" id="credBankChips" style="margin-bottom:6px;"></div>
-                  <input class="inp" id="cBank" placeholder="e.g., Axis Debit, SBI Debit, HDFC Diners">
+                  <input class="inp" id="cBank" placeholder="">
                 </div>
                 <div class="field">
                   <label>Comments</label>
-                  <input class="inp" id="cComments" placeholder="Optional details">
+                  <input class="inp" id="cComments" placeholder="">
                 </div>
                 <div class="field">
                   <label>Additional Notes</label>
-                  <input class="inp" id="cNotes" placeholder="Optional notes">
+                  <input class="inp" id="cNotes" placeholder="">
                 </div>
               </div>
               <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
@@ -1411,24 +1416,28 @@ table.tbl tr:hover td { background: #fafbff; }
     const box = $('smartTip');
     let tip = null;
 
-    if (/dineout/.test(q)) {
-      tip = { card:'HSBC Live', type:'10%', warn:true, text:'Swiggy Dineout is excluded from HDFC Diners 5X & Airtel Axis! Use <strong>HSBC Live+ (10% Dining CB)</strong>.' };
+    if (/\busd\b|\bphp\b|\beur\b|\bgbp\b|\bsgd\b|\baed\b|philippines|forex|international|ucla|ucsd|usc/.test(q)) {
+      tip = { card:'ICICI MMT', type:'', text:'Use <strong>ICICI MMT Mastercard (0% Forex Markup + 1% myCash)</strong> — beats HSBC Live+ (1.99%+GST, 0% CB).' };
+    } else if (/dineout/.test(q)) {
+      tip = { card:'HSBC Live', type:'10%', warn:true, text:'Swiggy Dineout is excluded from HDFC Diners 5X! Use <strong>HSBC Live+ (10% Dining CB, ₹1,200/mo cap)</strong>.' };
     } else if (/instamart|blinkit|zepto|ratnadeep|vijetha|grocer/.test(q)) {
-      tip = { card:'HSBC Live', type:'10%', text:'Use <strong>HSBC Live+ (10% Grocery CB, cap ₹1K/mo)</strong> — Airtel Axis excludes Instamart.' };
+      tip = { card:'HSBC Live', type:'10%', text:'Use <strong>HSBC Live+ (10% CB, ₹1,200/mo shared cap)</strong>; Airtel Axis gives 10% on Blinkit (MOV ₹499, ₹200/mo cap).' };
     } else if (/swiggy|zomato/.test(q)) {
-      tip = { card:'HSBC Live', type:'10%', text:'Use <strong>HSBC Live+ (10% CB)</strong> first → Airtel Axis (10%) → HDFC PhonePe (5%) / Diners (5X).' };
+      tip = { card:'HSBC Live', type:'10%', text:'Use <strong>HSBC Live+ (10% CB, ₹1,200/mo cap)</strong> → Airtel Axis 10% (Zomato only, MOV ₹499) → PhonePe Ultimo (5%) / Diners (5X).' };
     } else if (/airtel/.test(q)) {
-      tip = { card:'Airtel Axis', type:'', text:'Pay via Airtel Thanks on <strong>Airtel Axis for 25% CB</strong> (up to ₹250/mo).' };
+      tip = { card:'Airtel Axis', type:'', text:'<strong>Airtel Axis 25% CB</strong> via Airtel Thanks is capped at <strong>2× Base CB</strong> in the same cycle — else use HSBC Live+ (10%) or PhonePe Ultimo (10%).' };
     } else if (/electricity|broadband|recharge|utility|gas/.test(q)) {
-      tip = { card:'HDFC PhonePe', type:'PhonePe App', text:'Use <strong>HDFC PhonePe Ultimo (10% RP via PhonePe App)</strong> or Airtel Axis (10%). HSBC excludes utilities.' };
+      tip = { card:'HSBC Live', type:'10%', text:'Use <strong>HSBC Live+ (10% CB, ₹1,200/mo cap)</strong> or <strong>PhonePe Ultimo (10% via PhonePe App)</strong>. Airtel Axis 10% needs 1× Base CB first.' };
     } else if (/bookmyshow|bms/.test(q)) {
-      tip = { card:'ICICI Sapphiro', type:'Amex 6001', text:'Use <strong>ICICI Sapphiro BOGO (up to ₹500 × 2/mo)</strong>, or Diners (Fri–Sun ₹250) / Axis Priority Debit (tag <code>Debit</code>).' };
+      tip = { card:'ICICI Sapphiro', type:'Amex 6001', text:'Use <strong>ICICI Sapphiro BOGO (₹500 × 2/mo)</strong>, Diners (Fri–Sun ₹250), HSBC BMS BOGO, or Axis Priority Debit (tag <code>Debit</code>, ₹10K/3-mo gate).' };
     } else if (/district/.test(q)) {
-      tip = { card:'HSBC Live', type:'10%', text:'District Dining earns <strong>HSBC Live+ 10% CB</strong>; check Axis Select promos for District Movies.' };
-    } else if (/uber|amazon|flipkart/.test(q)) {
-      tip = { card:'HDFC PhonePe', type:'', text:'Use <strong>HDFC PhonePe Ultimo (5% online partner RP, cap ₹500/mo)</strong> or HSBC Live+ (1.5%).' };
-    } else if (/rent|wallet|tax|petrol|fuel/.test(q)) {
-      tip = { card:'Axis Debit', type:'UPI', warn:true, text:'Credit cards charge surcharge / give 0% here. Prefer <strong>UPI / Axis Debit</strong>.' };
+      tip = { card:'HSBC Live', type:'10%', text:'District Dining earns <strong>HSBC Live+ 10% CB</strong>; District Movies: Axis Select BOGO (₹25K/3-mo gate), HSBC BOGO, or Airtel Axis 10% (₹200/mo).' };
+    } else if (/uber|amazon|flipkart|myntra/.test(q)) {
+      tip = { card:'HDFC PhonePe', type:'', text:'Use <strong>HDFC PhonePe Ultimo (5% RP, ₹500/mo cap)</strong> — HSBC Live+ excludes Amazon/Flipkart/Myntra from 10% (earns 1.5%).' };
+    } else if (/rent|wallet|tax/.test(q)) {
+      tip = { card:'Axis Debit', type:'UPI', warn:true, text:'Credit cards charge surcharge / give 0% & exclude from waivers. Prefer <strong>UPI / Bank Transfer</strong>.' };
+    } else if (/petrol|fuel/.test(q)) {
+      tip = { card:'Axis Debit', type:'Debit', text:'Tag <code>Debit</code> on <strong>Axis Priority Debit</strong> toward its ₹10K/3-mo gate, or use <strong>HSBC Live+</strong> contactless fuel (₹250 CB on ₹10K/qtr).' };
     } else if (/makemytrip|mmt|hotel|flight/.test(q)) {
       tip = { card:'ICICI MMT', type:'', text:'Use <strong>ICICI MMT (6% Hotels / 3% Flights myCash)</strong> or HDFC Diners SmartBuy.' };
     }
@@ -1538,7 +1547,7 @@ table.tbl tr:hover td { background: #fafbff; }
     box.innerHTML = state.selectedPeople.map((p, i) => `
       <div class="p-row" data-prow-idx="${i}">
         <span class="p-name" title="${esc(p.name)}">${esc(p.name)}</span>
-        <input class="p-amt-inp num" type="text" data-person-amt="${i}" value="${esc(p.customAmt || '')}" placeholder="Equal share (or custom ₹ / math)">
+        <input class="p-amt-inp num" type="text" data-person-amt="${i}" value="${esc(p.customAmt || '')}" placeholder="Equal">
         <span class="p-amt-eval num" id="pEval-${i}"></span>
         <button type="button" class="p-rm-btn" data-rm-person="${esc(p.name)}" aria-label="Remove">✕</button>
       </div>
@@ -1583,7 +1592,7 @@ table.tbl tr:hover td { background: #fafbff; }
       const inp = document.querySelector(`[data-person-amt="${i}"]`);
       const evEl = $('pEval-' + i);
       if (inp) {
-        inp.placeholder = amt > 0 ? `Equal (${fmtINR(info.autoEach)})` : 'Custom ₹ / math';
+        inp.placeholder = amt > 0 ? `Equal (${fmtINR(info.autoEach)})` : 'Equal';
       }
       if (evEl) {
         evEl.textContent = (r.isMath && r.val !== null) ? `= ₹${fmtCleanNum(r.val)}` : '';
@@ -3165,10 +3174,19 @@ table.tbl tr:hover td { background: #fafbff; }
       downloadFile(`credits_10col_${todayISO()}.csv`, exportCreditsCSV());
       toast('Downloaded Credits CSV');
     });
-    $('btnJsonBackup').addEventListener('click', () => {
-      const payload = JSON.stringify({ exportedAt: new Date().toISOString(), expenses: state.expenses, credits: state.credits, reasonMap: state.reasonMap }, null, 2);
+    $('btnJsonBackup').addEventListener('click', async () => {
+      const savedCardSettings = await idbGet('meta', 'cardSettings');
+      const savedOffers = await idbGetAll('offers');
+      const payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        expenses: state.expenses,
+        credits: state.credits,
+        reasonMap: state.reasonMap,
+        cardSettings: savedCardSettings ? savedCardSettings.val : null,
+        offers: savedOffers
+      }, null, 2);
       downloadFile(`finance_backup_${todayISO()}.json`, payload, 'application/json');
-      toast('JSON backup downloaded');
+      toast('Full JSON backup downloaded');
     });
     $('inpJsonRestore').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
@@ -3177,6 +3195,8 @@ table.tbl tr:hover td { background: #fafbff; }
         if (Array.isArray(obj.expenses)) { await idbPutBatch('expenses', obj.expenses, true); state.expenses = obj.expenses; }
         if (Array.isArray(obj.credits)) { await idbPutBatch('credits', obj.credits, true); state.credits = obj.credits; }
         if (obj.reasonMap) { state.reasonMap = obj.reasonMap; await idbPut('meta', { key: 'reasonMap', val: state.reasonMap }); }
+        if (obj.cardSettings) { await idbPut('meta', { key: 'cardSettings', val: obj.cardSettings }); }
+        if (Array.isArray(obj.offers)) { await idbPutBatch('offers', obj.offers, true); }
         refreshEverything();
         toast('Backup restored cleanly');
       } catch { toast('Invalid JSON backup file'); }
