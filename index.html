@@ -265,10 +265,6 @@ button { cursor: pointer; }
 .tx-row:hover { border-color: var(--border-strong); }
 .tx-row.is-ret { background: #fff8f8; border-color: #fecdd3; }
 .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-.tx-ico {
-  width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border);
-  background: var(--surface); display: grid; place-items: center; flex-shrink: 0;
-}
 .tx-main { min-width: 0; flex: 1; }
 .tx-title { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .tx-meta { font-size: 11.5px; color: var(--text-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
@@ -574,7 +570,11 @@ table.tbl tr:hover td { background: #fafbff; }
                   </div>
                   <div class="field">
                     <label>Time (15-min)</label>
-                    <input class="inp num" id="fTime" placeholder="">
+                    <div class="ac-wrap">
+                      <input class="inp num" id="fTime" placeholder="">
+                      <button type="button" class="ac-clear" data-clear="fTime" aria-label="Clear">✕</button>
+                      <div class="ac-menu" id="ac-fTime"></div>
+                    </div>
                   </div>
                 </div>
 
@@ -621,7 +621,7 @@ table.tbl tr:hover td { background: #fafbff; }
             <form id="credForm" style="display:none;" autocomplete="off">
               <div class="f-grid">
                 <div class="field">
-                  <label>Source / Type</label>
+                  <label>Source / Type <span class="auto-pill em" id="cAutoCatBadge">Income</span></label>
                   <div class="ac-wrap">
                     <input class="inp" id="cSource" placeholder="Select or type" required>
                     <button type="button" class="ac-clear" data-clear="cSource" aria-label="Clear">✕</button>
@@ -633,16 +633,27 @@ table.tbl tr:hover td { background: #fafbff; }
                   <input class="inp inp-lg num" id="cAmount" type="text" placeholder="" required>
                 </div>
                 <div class="field">
-                  <label>Received From (Person / Org)</label>
+                  <label>Received From (Optional)</label>
                   <div class="ac-wrap">
-                    <input class="inp" id="cFrom" placeholder="" required>
+                    <input class="inp" id="cFrom" placeholder="">
                     <button type="button" class="ac-clear" data-clear="cFrom" aria-label="Clear">✕</button>
                     <div class="ac-menu" id="ac-cFrom"></div>
                   </div>
                 </div>
                 <div class="field">
-                  <label>Date</label>
+                  <label>Date <span class="auto-pill" id="cAutoMonthBadge">Dec-26</span></label>
                   <input class="inp num" id="cDate" type="date" required>
+                </div>
+                <div class="field f-full">
+                  <label>Category</label>
+                  <select class="sel" id="cCategory">
+                    <option value="Income">Income</option>
+                    <option value="Transfer">Transfer / Friend Settlement</option>
+                    <option value="Cashback">Cashback / Reward</option>
+                    <option value="Refund">Refund / Return</option>
+                    <option value="Investment">Dividend / Interest</option>
+                    <option value="Credit">Other Credit</option>
+                  </select>
                 </div>
                 <div class="field f-full">
                   <label>Bank Received In <span class="card-sub">Auto-learned from CSV &amp; entries</span></label>
@@ -659,6 +670,7 @@ table.tbl tr:hover td { background: #fafbff; }
                 </div>
               </div>
               <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+                <button type="button" class="btn" id="btnResetCred">Reset</button>
                 <button type="submit" class="btn btn-emerald">Save Credit</button>
               </div>
             </form>
@@ -863,6 +875,7 @@ table.tbl tr:hover td { background: #fafbff; }
               <button class="btn btn-primary" id="btnExpCSV">Download Expenses CSV (17 Columns)</button>
               <button class="btn" id="btnCopyTSV">Copy Expenses as TSV (Paste to Excel)</button>
               <button class="btn" id="btnExpCredCSV">Download Credits CSV (10 Columns)</button>
+              <button class="btn" id="btnCopyCredTSV">Copy Credits as TSV (Paste to Excel)</button>
               <div style="display:flex;gap:8px;margin-top:4px;">
                 <button class="btn" id="btnJsonBackup" style="flex:1;">Full JSON Backup</button>
                 <label class="btn" style="flex:1;margin:0;cursor:pointer;">
@@ -950,7 +963,14 @@ table.tbl tr:hover td { background: #fafbff; }
       <div class="field"><label>Paid By</label><input class="inp" id="ePaidBy" list="dlFriends"></div>
       <div class="field"><label>Bank</label><input class="inp" id="eBank" list="dlBanks"></div>
       <div class="field"><label>Date</label><input class="inp num" id="eDate" type="date"></div>
-      <div class="field"><label>Time</label><input class="inp num" id="eTime"></div>
+      <div class="field">
+        <label>Time (15-min)</label>
+        <div class="ac-wrap">
+          <input class="inp num" id="eTime">
+          <button type="button" class="ac-clear" data-clear="eTime" aria-label="Clear">✕</button>
+          <div class="ac-menu" id="ac-eTime"></div>
+        </div>
+      </div>
       <div class="field"><label>Type of Card</label><input class="inp" id="eType"></div>
       <div class="field"><label>Splitwise Flag</label><select class="sel" id="eSplitwise"><option value="">Blank</option><option value="1">1</option></select></div>
       <div class="field f-full"><label>Comments</label><input class="inp" id="eComments"></div>
@@ -971,6 +991,44 @@ table.tbl tr:hover td { background: #fafbff; }
   </div>
 </div>
 
+<!-- Edit Credit / Inflow Modal -->
+<div class="modal-back" id="editCredModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 class="modal-title">Edit Credit / Inflow</h3>
+      <button class="btn btn-ghost btn-sm" id="closeEditCredModal">✕</button>
+    </div>
+    <input type="hidden" id="ecId">
+    <div class="f-grid">
+      <div class="field"><label>Source / Type</label><input class="inp" id="ecSource" list="dlCredSources"></div>
+      <div class="field">
+        <label>Category</label>
+        <select class="sel" id="ecCat">
+          <option value="Income">Income</option>
+          <option value="Transfer">Transfer / Friend Settlement</option>
+          <option value="Cashback">Cashback / Reward</option>
+          <option value="Refund">Refund / Return</option>
+          <option value="Investment">Dividend / Interest</option>
+          <option value="Credit">Other Credit</option>
+        </select>
+      </div>
+      <div class="field"><label>Amount (₹ or math)</label><input class="inp num" id="ecAmount" type="text"></div>
+      <div class="field"><label>Date</label><input class="inp num" id="ecDate" type="date"></div>
+      <div class="field"><label>Received From</label><input class="inp" id="ecFrom" list="dlFriends"></div>
+      <div class="field"><label>Bank Received In</label><input class="inp" id="ecBank" list="dlBanks"></div>
+      <div class="field f-full"><label>Comments</label><input class="inp" id="ecComments"></div>
+      <div class="field f-full"><label>Additional Notes</label><input class="inp" id="ecNotes"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;">
+      <button class="btn btn-danger" id="btnDelEditCred">Delete</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="cancelEditCredModal">Cancel</button>
+        <button class="btn btn-emerald" id="btnSaveEditCred">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Drilldown Modal (Friends / Trips) -->
 <div class="modal-back" id="drillModal">
   <div class="modal">
@@ -986,6 +1044,7 @@ table.tbl tr:hover td { background: #fafbff; }
 <datalist id="dlReasons"></datalist>
 <datalist id="dlFriends"></datalist>
 <datalist id="dlGroups"></datalist>
+<datalist id="dlCredSources"></datalist>
 <datalist id="dlBanks">
   <option value="HSBC Live"></option><option value="HDFC PhonePe"></option><option value="Airtel Axis"></option><option value="HDFC Diners"></option>
   <option value="Axis Select"></option><option value="ICICI Sapphiro"></option><option value="ICICI MMT"></option><option value="Axis Debit"></option>
@@ -1534,6 +1593,7 @@ table.tbl tr:hover td { background: #fafbff; }
     if ($('dlCats')) $('dlCats').innerHTML = cats.map(c => `<option value="${esc(c)}"></option>`).join('');
     if ($('dlFriends')) $('dlFriends').innerHTML = ['Self', ...idx.friends.map(f => f.best)].map(n => `<option value="${esc(n)}"></option>`).join('');
     if ($('dlGroups')) $('dlGroups').innerHTML = ['Return', ...idx.groups.map(g => g.best)].map(g => `<option value="${esc(g)}"></option>`).join('');
+    if ($('dlCredSources')) $('dlCredSources').innerHTML = getCreditSourceAcItems().map(s => `<option value="${esc(s.value)}"></option>`).join('');
   }
 
   function renderSelectedPeopleRows() {
@@ -1696,15 +1756,17 @@ table.tbl tr:hover td { background: #fafbff; }
     if (isCred) {
       return `<div class="tx-row">
         <div class="tx-left">
-          <div class="tx-ico">${getBankLogo(tx.bank)}</div>
           <div class="tx-main">
-            <div class="tx-title">${esc(tx.source)} <span class="badge b-em">Credit</span></div>
-            <div class="tx-meta"><span>${esc(tx.from)}</span> · <span>${esc(tx.bank || 'Bank')}</span> · <span class="num">${esc(isoToDMY(tx.date))}</span>${tx.comments ? ` · ${esc(tx.comments)}` : ''}</div>
+            <div class="tx-title"><span>${esc(tx.source)}</span> <span class="badge b-em">${esc(tx.category || 'Credit')}</span></div>
+            <div class="tx-meta">${tx.from ? `<span>${esc(tx.from)}</span> · ` : ''}<span>${esc(tx.bank || 'Bank')}</span> · <span class="num">${esc(isoToDMY(tx.date))}</span>${tx.comments ? ` · ${esc(tx.comments)}` : ''}</div>
           </div>
         </div>
         <div class="tx-right">
           <div class="tx-amt num" style="color:var(--emerald);">+${fmtINR(tx.amount)}</div>
-          <button class="btn btn-ghost btn-sm" data-del-cred="${esc(tx.id)}" style="height:22px;padding:0 6px;font-size:11px;">Delete</button>
+          ${tx.additionalNotes ? `<div class="tx-share">${esc(tx.additionalNotes)}</div>` : ''}
+        </div>
+        <div class="tx-acts">
+          <button class="btn btn-ghost btn-sm" data-edit-cred="${esc(tx.id)}" title="Edit Credit" style="padding:0 7px;">✎</button>
         </div>
       </div>`;
     }
@@ -1714,7 +1776,6 @@ table.tbl tr:hover td { background: #fafbff; }
     const pplLabel = pplDet.map(p => p.amount !== null ? `${p.name} (₹${fmtCleanNum(p.amount)})` : p.name).join('; ');
     return `<div class="tx-row ${ret ? 'is-ret' : ''}">
       <div class="tx-left">
-        <div class="tx-ico">${tx.bank ? getBankLogo(tx.bank) : `<span style="font-size:11px;font-weight:800;color:var(--text-3);">${esc((tx.paidBy||'?').slice(0,2).toUpperCase())}</span>`}</div>
         <div class="tx-main">
           <div class="tx-title">
             <span>${esc(tx.reason)}</span>
@@ -1748,7 +1809,7 @@ table.tbl tr:hover td { background: #fafbff; }
   }
 
   function syncFilterDropdowns() {
-    const banks = Array.from(new Set(state.expenses.map(x => x.bank).filter(Boolean))).sort();
+    const banks = Array.from(new Set([...state.expenses.map(x => x.bank), ...state.credits.map(x => x.bank)].filter(Boolean))).sort();
     const cats = Array.from(new Set(state.expenses.map(x => x.category).filter(Boolean))).sort();
     const grps = Array.from(new Set(state.expenses.map(x => x.groupReturn).filter(g => g && g.toLowerCase() !== 'return'))).sort();
 
@@ -1771,9 +1832,14 @@ table.tbl tr:hover td { background: #fafbff; }
   function renderHistory() {
     const q = $('hSearch').value.trim().toLowerCase();
     if (state.histSheet === 'credits') {
+      const fb = $('hBank').value;
       const filtered = [...state.credits]
-        .filter(c => !q || `${c.source} ${c.from} ${c.bank} ${c.comments} ${c.additionalNotes}`.toLowerCase().includes(q))
-        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        .filter(c => {
+          if (fb && c.bank !== fb) return false;
+          if (q && !`${c.source} ${c.category} ${c.from} ${c.bank} ${c.comments} ${c.additionalNotes}`.toLowerCase().includes(q)) return false;
+          return true;
+        })
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (Number(b.sNo) || 0) - (Number(a.sNo) || 0));
       $('histCountLbl').textContent = `${filtered.length} credits`;
       $('histList').innerHTML = filtered.slice(0, state.histLimit).map(c => txRowHTML(c, true)).join('') || `<div style="text-align:center;padding:24px;color:var(--text-3);">No credits found.</div>`;
       $('btnLoadMoreHist').style.display = filtered.length > state.histLimit ? 'inline-flex' : 'none';
@@ -2311,12 +2377,14 @@ table.tbl tr:hover td { background: #fafbff; }
     return lines.join('\n');
   }
 
-  function exportCreditsCSV() {
+  function exportCreditsCSV(tsv = false) {
+    const sep = tsv ? '\t' : ',';
     const headers = ['S No','Source','Category','Received From','Amount','Bank Received In','Date','Month','Comments','Additional Notes'];
     const ordered = [...state.credits].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-    const lines = [headers.join(',')];
+    const lines = [headers.join(sep)];
     ordered.forEach((cr, idx) => {
-      lines.push([idx + 1, cr.source, cr.category || 'Credit', cr.from, cr.amount, cr.bank, isoToDMY(cr.date), cr.month || isoToMonthStr(cr.date), cr.comments, cr.additionalNotes].map(csvEsc).join(','));
+      const row = [idx + 1, cr.source, cr.category || 'Credit', cr.from, cr.amount, cr.bank, isoToDMY(cr.date), cr.month || isoToMonthStr(cr.date), cr.comments, cr.additionalNotes];
+      lines.push(tsv ? row.map(x => String(x ?? '').replace(/[\t\r\n]+/g, ' ')).join('\t') : row.map(csvEsc).join(','));
     });
     return lines.join('\n');
   }
@@ -2415,35 +2483,47 @@ table.tbl tr:hover td { background: #fafbff; }
       refreshEverything();
       toast(`Imported ${parsed.length.toLocaleString('en-IN')} expenses${skipped ? ` (${skipped} blank skipped)` : ''}`);
     } else {
-      const iSrc = col('source','reason','type');
-      const iCat = col('category');
-      const iFrm = col('received from','from','paid by');
-      const iAmt = col('amount');
-      const iBnk = col('bank received in','bank');
-      const iDt = col('date');
-      const iCom = col('comments');
-      const iNot = col('additional notes');
+      const colFuzzy = (exact, pats) => {
+        const e = col(...exact);
+        if (e !== -1) return e;
+        return hdrs.findIndex(h => pats.some(p => h.includes(p)));
+      };
+      const iSrc = colFuzzy(['source','source / type','reason','type','description','particulars','income source'], ['source','reason','type','desc','particular']);
+      const iCat = colFuzzy(['category','cat'], ['category']);
+      const iFrm = colFuzzy(['received from','from','paid by','sender','payer','person','organization'], ['received from','from','sender','payer']);
+      const iAmt = colFuzzy(['amount','amount (₹)','credit amount','inflow','credit','amt'], ['amount','inflow','amt']);
+      const iBnk = colFuzzy(['bank received in','bank','account','credited to','credited in','payment method'], ['bank','account','credited']);
+      const iDt = colFuzzy(['date','transaction date','credit date','received date'], ['date']);
+      const iCom = colFuzzy(['comments','remarks','details'], ['comment','remark','detail']);
+      const iNot = colFuzzy(['additional notes','notes','note'], ['note']);
 
       const parsed = [];
+      const baseSno = mode === 'merge' ? state.credits.length : 0;
       for (let r = 1; r < rows.length; r++) {
         const row = rows[r];
-        const amt = parseNum(row[iAmt]);
-        const src = (row[iSrc] || '').trim();
-        if (!src && amt === 0) continue;
-        const iso = parseDateToISO(row[iDt]) || todayISO();
+        const amt = iAmt !== -1 ? parseNum(row[iAmt]) : 0;
+        const src = iSrc !== -1 ? String(row[iSrc] || '').trim() : '';
+        const frm = iFrm !== -1 ? String(row[iFrm] || '').trim() : '';
+        const iso = iDt !== -1 ? parseDateToISO(row[iDt]) : '';
+        if (!src && !frm && amt === 0 && !iso) continue;
+        const finalSrc = src || frm || 'Credit';
+        const finalCat = (iCat !== -1 && row[iCat] && String(row[iCat]).trim()) ? String(row[iCat]).trim() : lookupCreditCategory(finalSrc);
         parsed.push({
           id: 'crd-' + Date.now() + '-' + r,
-          sNo: parsed.length + 1,
-          source: src || 'Credit',
-          category: (iCat !== -1 && row[iCat]) ? row[iCat].trim() : 'Credit',
-          from: iFrm !== -1 ? (row[iFrm] || '').trim() : '',
+          sNo: baseSno + parsed.length + 1,
+          source: finalSrc,
+          category: finalCat,
+          from: frm,
           amount: amt,
-          bank: iBnk !== -1 ? (row[iBnk] || '').trim() : '',
-          date: iso,
-          month: isoToMonthStr(iso),
-          comments: iCom !== -1 ? (row[iCom] || '').trim() : '',
-          additionalNotes: iNot !== -1 ? (row[iNot] || '').trim() : ''
+          bank: iBnk !== -1 ? String(row[iBnk] || '').trim() : '',
+          date: iso || todayISO(),
+          month: isoToMonthStr(iso || todayISO()),
+          comments: iCom !== -1 ? String(row[iCom] || '').trim() : '',
+          additionalNotes: iNot !== -1 ? String(row[iNot] || '').trim() : ''
         });
+      }
+      if (!parsed.length) {
+        return toast('0 credits found — check CSV headers (Source, Amount, Date)');
       }
       if (mode === 'replace') {
         await idbPutBatch('credits', parsed, true);
@@ -2516,6 +2596,7 @@ table.tbl tr:hover td { background: #fafbff; }
     $('fDate').value = todayISO();
     $('fTime').value = rounded15MinTime();
     $('autoMonthBadge').textContent = isoToMonthStr($('fDate').value);
+    $('cAutoMonthBadge').textContent = isoToMonthStr($('cDate').value);
     $('autoCatBadge').textContent = 'Category: Auto';
     state.splitMode = 'full';
     state.selectedPeople = [];
@@ -2533,9 +2614,47 @@ table.tbl tr:hover td { background: #fafbff; }
     recalcShareAndFlags();
   }
 
-  /* ---------- Mobile-Friendly Custom Autocomplete Engine ---------- */
+  /* ---------- Mobile-Friendly Custom Autocomplete Engine (Fixed Selection Close + 15-Min Time) ---------- */
   const AC_SEED_COMMENTS = ['Hunger Box','Uber','Swiggy','Swiggy Instamart','IRCTC','Rapido','Food Court','BookMyShow','Groww','Amazon','California Burrito','Flat Expense','District','Greens & More','MyGate','Airtel Thanks','Flipkart','Vijetha','Ratnadeep'];
   const AC_CRED_SOURCES = ['Salary','Friend Settlement','Cashback / Reward','Refund / Return','Dividend / Interest','Reimbursement'];
+
+  function lookupCreditCategory(src) {
+    const s = String(src || '').toLowerCase();
+    if (/salary|bonus|freelance|stipend/.test(s)) return 'Income';
+    if (/friend|settlement|splitwise|transfer|family|nanna|amma|sujith/.test(s)) return 'Transfer';
+    if (/cashback|reward|voucher|perk/.test(s)) return 'Cashback';
+    if (/refund|return|reversal|reimburse/.test(s)) return 'Refund';
+    if (/dividend|interest|stock|mutual|mf/.test(s)) return 'Investment';
+    return 'Credit';
+  }
+
+  function getCreditSourceAcItems() {
+    const freq = {};
+    for (const cr of state.credits) {
+      const s = String(cr.source || '').trim();
+      if (s) freq[s.toLowerCase()] = { best: s, count: ((freq[s.toLowerCase()] && freq[s.toLowerCase()].count) || 0) + 1 };
+    }
+    AC_CRED_SOURCES.forEach(s => {
+      if (!freq[s.toLowerCase()]) freq[s.toLowerCase()] = { best: s, count: 0 };
+    });
+    return Object.values(freq)
+      .sort((a, b) => (b.count - a.count) || a.best.localeCompare(b.best))
+      .map(x => ({ value: x.best, sub: lookupCreditCategory(x.best), count: x.count }));
+  }
+
+  function getTime15Slots() {
+    const nowSlot = rounded15MinTime();
+    const slots = [];
+    for (let h = 0; h < 24; h++) {
+      const ap = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 || 12;
+      for (let m = 0; m < 60; m += 15) {
+        const val = `${h12}:${String(m).padStart(2, '0')} ${ap}`;
+        slots.push({ value: val, sub: val === nowSlot ? 'Now' : '' });
+      }
+    }
+    return slots;
+  }
 
   function closeAllAcMenus(exceptId = null) {
     document.querySelectorAll('.ac-menu.open').forEach(m => {
@@ -2597,25 +2716,29 @@ table.tbl tr:hover td { background: #fafbff; }
       .map(g => ({ value: g.best, sub: '', count: g.count }));
   }
 
-  function attachAutocomplete(inputId, getItems, onPick) {
+  function attachAutocomplete(inputId, getItems, onPick, opts = {}) {
     const inp = $(inputId);
     const menu = $('ac-' + inputId);
     if (!inp || !menu) return;
+    const limit = opts.limit || 14;
     let hiIdx = -1;
     let currentItems = [];
     let touchMoved = false;
     let touchY = 0;
+    let suppressMenu = false;
+    let supTimer = null;
 
-    function renderMenu() {
+    function renderMenu(fromTyping = false) {
+      if (suppressMenu) return;
       const q = inp.value.trim().toLowerCase();
       const all = getItems();
       let filtered;
-      if (!q) {
-        filtered = all.slice(0, 14);
+      if (!q || (!fromTyping && opts.showAllOnFocus)) {
+        filtered = all.slice(0, limit);
       } else {
         const starts = all.filter(it => it.value.toLowerCase().startsWith(q));
         const contains = all.filter(it => !it.value.toLowerCase().startsWith(q) && (it.value.toLowerCase().includes(q) || (it.sub && it.sub.toLowerCase().includes(q))));
-        filtered = [...starts, ...contains].slice(0, 14);
+        filtered = [...starts, ...contains].slice(0, limit);
       }
       currentItems = filtered;
       hiIdx = -1;
@@ -2623,17 +2746,32 @@ table.tbl tr:hover td { background: #fafbff; }
         menu.classList.remove('open');
         return;
       }
+      const matchIdx = opts.scrollToMatch
+        ? (q ? filtered.findIndex(it => it.value.toLowerCase() === q) : filtered.findIndex(it => it.sub === 'Now'))
+        : -1;
+
       menu.innerHTML = filtered.map((it, i) => `
-        <button type="button" class="ac-opt" data-ac-idx="${i}">
+        <button type="button" class="ac-opt${i === matchIdx ? ' hi' : ''}" data-ac-idx="${i}">
           <span class="ac-opt-main">${esc(it.value)}</span>
           ${it.sub ? `<span class="ac-opt-sub">${esc(it.sub)}</span>` : ''}
         </button>`).join('');
       closeAllAcMenus(menu.id);
       menu.classList.add('open');
+
+      if (matchIdx >= 0) {
+        const targetEl = menu.querySelector(`[data-ac-idx="${matchIdx}"]`);
+        if (targetEl) {
+          requestAnimationFrame(() => {
+            menu.scrollTop = Math.max(0, targetEl.offsetTop - menu.clientHeight / 2 + targetEl.offsetHeight / 2);
+          });
+        }
+      }
     }
 
     function pickItem(item) {
-      if (!item) return;
+      if (!item || suppressMenu) return;
+      suppressMenu = true;
+      clearTimeout(supTimer);
       menu.classList.remove('open');
       if (onPick) {
         onPick(item.value);
@@ -2642,11 +2780,16 @@ table.tbl tr:hover td { background: #fafbff; }
         inp.dispatchEvent(new Event('input', { bubbles: true }));
       }
       syncAcClearButtons();
+      if (!opts.keepFocus && document.activeElement === inp) inp.blur();
+      supTimer = setTimeout(() => { suppressMenu = false; }, 280);
     }
 
-    inp.addEventListener('focus', renderMenu);
-    inp.addEventListener('click', renderMenu);
-    inp.addEventListener('input', () => { syncAcClearButtons(); renderMenu(); });
+    inp.addEventListener('focus', () => renderMenu(false));
+    inp.addEventListener('click', () => renderMenu(false));
+    inp.addEventListener('input', () => {
+      syncAcClearButtons();
+      if (!suppressMenu) renderMenu(true);
+    });
 
     inp.addEventListener('keydown', e => {
       if (!menu.classList.contains('open')) return;
@@ -2712,13 +2855,18 @@ table.tbl tr:hover td { background: #fafbff; }
       renderFormDynamicChips();
       recalcShareAndFlags();
     });
+    attachAutocomplete('fTime', getTime15Slots, null, { limit: 96, showAllOnFocus: true, scrollToMatch: true });
+    attachAutocomplete('eTime', getTime15Slots, null, { limit: 96, showAllOnFocus: true, scrollToMatch: true });
     attachAutocomplete('fComments', getCommentAcItems);
     attachAutocomplete('fNotes', getNoteAcItems);
     attachAutocomplete('fGroupReturn', getGroupAcItems, val => {
       $('fGroupReturn').value = val;
       renderFormDynamicChips();
     });
-    attachAutocomplete('cSource', () => AC_CRED_SOURCES.map(s => ({ value: s, sub: 'Type', count: 0 })));
+    attachAutocomplete('cSource', getCreditSourceAcItems, val => {
+      $('cSource').value = val;
+      $('cSource').dispatchEvent(new Event('input', { bubbles: true }));
+    });
     attachAutocomplete('cFrom', () => {
       const idx = state.idx || buildIndexes();
       const base = [{ value: 'Accordion India', sub: 'Employer', count: 10 }];
@@ -2865,7 +3013,28 @@ table.tbl tr:hover td { background: #fafbff; }
         $('eNotes').value = tx.additionalNotes || '';
         $('ePeople').value = formatPeopleList(tx.people);
         $('eGroupReturn').value = tx.groupReturn || '';
+        syncAcClearButtons();
         $('editModal').classList.add('open');
+        return;
+      }
+
+      const editCredBtn = e.target.closest('[data-edit-cred]');
+      if (editCredBtn) {
+        const cr = state.credits.find(x => x.id === editCredBtn.dataset.editCred);
+        if (!cr) return;
+        $('ecId').value = cr.id;
+        $('ecSource').value = cr.source || '';
+        const catSel = $('ecCat');
+        const catVal = cr.category || 'Credit';
+        if ([...catSel.options].some(o => o.value === catVal)) catSel.value = catVal;
+        else catSel.value = 'Credit';
+        $('ecAmount').value = cr.amount ?? 0;
+        $('ecDate').value = cr.date || todayISO();
+        $('ecFrom').value = cr.from || '';
+        $('ecBank').value = cr.bank || '';
+        $('ecComments').value = cr.comments || '';
+        $('ecNotes').value = cr.additionalNotes || '';
+        $('editCredModal').classList.add('open');
         return;
       }
 
@@ -3060,7 +3229,31 @@ table.tbl tr:hover td { background: #fafbff; }
       toast(`Saved ${reason} (${fmtINR(amt)})`);
     });
 
-    // Save Credit
+    // Credit Form reactive helpers & Save Credit
+    function resetCreditForm() {
+      $('credForm').reset();
+      if ($('cAmtMathPreview')) $('cAmtMathPreview').style.display = 'none';
+      $('cDate').value = todayISO();
+      $('cAutoMonthBadge').textContent = isoToMonthStr($('cDate').value);
+      $('cCategory').value = 'Income';
+      $('cAutoCatBadge').textContent = 'Income';
+      closeAllAcMenus();
+      renderFormDynamicChips();
+    }
+
+    $('cSource').addEventListener('input', () => {
+      const cat = lookupCreditCategory($('cSource').value);
+      $('cCategory').value = cat;
+      $('cAutoCatBadge').textContent = cat;
+    });
+    $('cCategory').addEventListener('change', () => {
+      $('cAutoCatBadge').textContent = $('cCategory').value;
+    });
+    $('cDate').addEventListener('change', () => {
+      $('cAutoMonthBadge').textContent = isoToMonthStr($('cDate').value);
+    });
+    $('btnResetCred').addEventListener('click', resetCreditForm);
+
     $('credForm').addEventListener('submit', async e => {
       e.preventDefault();
       const source = $('cSource').value.trim();
@@ -3071,7 +3264,7 @@ table.tbl tr:hover td { background: #fafbff; }
         id: 'crd-' + Date.now(),
         sNo: state.credits.length + 1,
         source,
-        category: 'Credit',
+        category: $('cCategory').value || lookupCreditCategory(source),
         from: $('cFrom').value.trim(),
         amount: amt,
         bank: $('cBank').value.trim(),
@@ -3082,12 +3275,48 @@ table.tbl tr:hover td { background: #fafbff; }
       };
       await idbPut('credits', item);
       state.credits.push(item);
-      $('credForm').reset();
-      if ($('cAmtMathPreview')) $('cAmtMathPreview').style.display = 'none';
-      $('cDate').value = todayISO();
+      resetCreditForm();
       refreshEverything();
       toast(`Saved credit ${fmtINR(amt)}`);
     });
+
+    // Edit Credit Modal actions
+    $('btnSaveEditCred').addEventListener('click', async () => {
+      const id = $('ecId').value;
+      const idx = state.credits.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const source = $('ecSource').value.trim();
+      const amt = evalAmount($('ecAmount').value);
+      if (!source || !(amt > 0)) return toast('Enter a valid Source & Amount');
+      const iso = $('ecDate').value || state.credits[idx].date || todayISO();
+      const updated = {
+        ...state.credits[idx],
+        source,
+        category: $('ecCat').value || lookupCreditCategory(source),
+        amount: amt,
+        date: iso,
+        month: isoToMonthStr(iso),
+        from: $('ecFrom').value.trim(),
+        bank: $('ecBank').value.trim(),
+        comments: $('ecComments').value.trim(),
+        additionalNotes: $('ecNotes').value.trim()
+      };
+      await idbPut('credits', updated);
+      state.credits[idx] = updated;
+      $('editCredModal').classList.remove('open');
+      refreshEverything();
+      toast('Credit updated');
+    });
+    $('btnDelEditCred').addEventListener('click', async () => {
+      const id = $('ecId').value;
+      await idbDelete('credits', id);
+      state.credits = state.credits.filter(x => x.id !== id);
+      $('editCredModal').classList.remove('open');
+      refreshEverything();
+      toast('Credit deleted');
+    });
+    $('closeEditCredModal').addEventListener('click', () => $('editCredModal').classList.remove('open'));
+    $('cancelEditCredModal').addEventListener('click', () => $('editCredModal').classList.remove('open'));
 
     // Edit Modal actions
     $('eSetReturnBtn').addEventListener('click', () => {
@@ -3171,8 +3400,14 @@ table.tbl tr:hover td { background: #fafbff; }
       } catch { toast('Clipboard blocked — use Download CSV instead'); }
     });
     $('btnExpCredCSV').addEventListener('click', () => {
-      downloadFile(`credits_10col_${todayISO()}.csv`, exportCreditsCSV());
+      downloadFile(`credits_10col_${todayISO()}.csv`, exportCreditsCSV(false));
       toast('Downloaded Credits CSV');
+    });
+    $('btnCopyCredTSV').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(exportCreditsCSV(true));
+        toast('Copied 10-column Credits TSV (paste in Excel)');
+      } catch { toast('Clipboard blocked — use Download CSV instead'); }
     });
     $('btnJsonBackup').addEventListener('click', async () => {
       const savedCardSettings = await idbGet('meta', 'cardSettings');
