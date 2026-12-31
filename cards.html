@@ -125,50 +125,89 @@ button { cursor: pointer; }
   color: #fff; border-radius: var(--radius-lg); overflow: hidden;
   box-shadow: var(--shadow);
 }
-.hero-top { padding: 20px 20px 16px; }
+.hero-top { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .hero-head {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-  margin-bottom: 14px;
+  display: flex; flex-direction: column; gap: 10px;
 }
 .hero-kicker {
-  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  color: #93c5fd; margin-bottom: 4px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: #93c5fd; margin-bottom: 2px;
 }
-.hero-h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.hero-h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.amt-controls { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .amt-bar {
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  background: rgba(255,255,255,.07); padding: 4px; border-radius: 10px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  background: rgba(255,255,255,.08); padding: 4px; border-radius: 10px;
 }
 .amt-pill {
   border: 0; background: transparent; color: #cbd5e1;
-  padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600;
+  padding: 7px 6px; border-radius: 7px; font-size: 12.5px; font-weight: 700; text-align: center;
 }
 .amt-pill.active { background: #fff; color: #0f172a; }
+.amt-custom-wrap { display: flex; align-items: center; gap: 8px; }
 .amt-input {
-  width: 82px; height: 28px; border-radius: 7px; border: 1px solid rgba(255,255,255,.22);
-  background: rgba(15,23,42,.5); color: #fff; padding: 0 8px; font-size: 12px; font-weight: 600;
+  flex: 1; min-width: 0; height: 38px; border-radius: 9px; border: 1px solid rgba(255,255,255,.2);
+  background: rgba(15,23,42,.55); color: #fff; padding: 0 11px; font-size: 14px; font-weight: 600;
 }
 .amt-input::placeholder { color: #94a3b8; }
-
-.pill-row-label {
-  font-size: 11px; font-weight: 600; color: #94a3b8; margin: 10px 0 6px;
-  display: flex; align-items: center; justify-content: space-between;
+.amt-eval-pill {
+  display: none; padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  background: rgba(52,211,153,.2); color: #6ee7b7; white-space: nowrap;
 }
-.pill-scroll {
-  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
-  scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent;
+.amt-eval-pill.show { display: inline-flex; }
+
+.scen-toolbar {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.scen-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  background: rgba(255,255,255,.08); padding: 3px; border-radius: 10px;
+}
+.scen-tab {
+  border: 0; background: transparent; color: #cbd5e1;
+  padding: 7px 10px; border-radius: 7px; font-size: 12.5px; font-weight: 700;
+}
+.scen-tab.active { background: #ffffff; color: #0b1226; }
+.scen-search {
+  width: 100%; height: 38px; border-radius: 9px; border: 1px solid rgba(255,255,255,.16);
+  background: rgba(15,23,42,.45); color: #fff; padding: 0 12px; font-size: 14px;
+}
+.scen-search::placeholder { color: #94a3b8; }
+.pill-grid {
+  display: flex; flex-wrap: wrap; gap: 7px;
 }
 .cat-pill {
-  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
-  padding: 8px 14px; border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.12);
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 12px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14);
   background: var(--hero-surface); color: #e2e8f0;
-  font-size: 13px; font-weight: 600; white-space: nowrap;
+  font-size: 12.5px; font-weight: 600; white-space: nowrap;
   transition: background .15s, color .15s, border-color .15s;
 }
 .cat-pill:hover { background: var(--hero-surface-hover); }
 .cat-pill.active { background: #ffffff; color: #0b1226; border-color: #ffffff; }
-.cat-pill svg { width: 15px; height: 15px; flex-shrink: 0; }
+.cat-pill svg { width: 14px; height: 14px; flex-shrink: 0; }
+@media (max-width: 480px) {
+  .content { padding: 12px; }
+  .stack-body { padding: 14px; gap: 16px; }
+  .phys-card { max-width: 100%; padding: 15px 16px; }
+  .use-title { font-size: 19px; }
+  .rest-mini-card { display: none; }
+  .rest-item { padding: 10px; gap: 10px; }
+  .amt-input, .scen-search { font-size: 16px; }
+}
+@media (min-width: 768px) {
+  .hero-top { padding: 20px 20px 18px; }
+  .hero-head { flex-direction: row; align-items: center; justify-content: space-between; }
+  .hero-h1 { font-size: 22px; }
+  .amt-controls { flex-direction: row; width: auto; align-items: center; }
+  .amt-bar { display: flex; }
+  .amt-pill { padding: 6px 10px; }
+  .amt-input { width: 155px; height: 34px; font-size: 13px; }
+  .scen-toolbar { flex-direction: row; align-items: center; justify-content: space-between; }
+  .scen-tabs { display: inline-flex; width: auto; }
+  .scen-search { width: 240px; height: 34px; font-size: 13px; }
+}
 
 /* White Showcase Body inside Hero */
 .stack-body {
@@ -474,29 +513,32 @@ button { cursor: pointer; }
         <div class="hero-top">
           <div class="hero-head">
             <div>
-              <div class="hero-kicker">Your 9-Card Stack Advisor · Live Caps</div>
+              <div class="hero-kicker">9-Card Stack Advisor · Live Caps</div>
               <h1 class="hero-h1">Where are you paying?</h1>
             </div>
-            <div class="amt-bar">
-              <button class="amt-pill" data-amt="500">₹500</button>
-              <button class="amt-pill active" data-amt="1000">₹1,000</button>
-              <button class="amt-pill" data-amt="5000">₹5,000</button>
-              <button class="amt-pill" data-amt="10000">₹10,000</button>
-              <input class="amt-input num" id="customAmt" type="number" min="1" placeholder="Custom ₹">
+            <div class="amt-controls">
+              <div class="amt-bar">
+                <button class="amt-pill" data-amt="500">₹500</button>
+                <button class="amt-pill active" data-amt="1000">₹1,000</button>
+                <button class="amt-pill" data-amt="5000">₹5,000</button>
+                <button class="amt-pill" data-amt="10000">₹10,000</button>
+              </div>
+              <div class="amt-custom-wrap">
+                <input class="amt-input num" id="customAmt" type="text" placeholder="Custom ₹ or math (e.g. 990/4+20)">
+                <span class="amt-eval-pill num" id="customAmtEval"></span>
+              </div>
             </div>
           </div>
 
-          <div class="pill-row-label">
-            <span>Major Categories (12)</span>
-            <span style="font-weight:500;">Live monthly cap aware</span>
+          <div class="scen-toolbar">
+            <div class="scen-tabs" id="scenTabs">
+              <button type="button" class="scen-tab active" data-scentab="merchant">Merchants &amp; Apps</button>
+              <button type="button" class="scen-tab" data-scentab="major">Categories</button>
+            </div>
+            <input class="scen-search" id="scenSearch" type="search" placeholder="Filter (e.g. Swiggy, Fuel, BMS)…">
           </div>
-          <div class="pill-scroll" id="rowMajor"></div>
 
-          <div class="pill-row-label">
-            <span>Merchant &amp; App Perks (11)</span>
-            <span style="font-weight:500;">Includes HDFC Dineout &amp; Instamart rules</span>
-          </div>
-          <div class="pill-scroll" id="rowMerchant"></div>
+          <div class="pill-grid" id="scenPillGrid"></div>
         </div>
 
         <div class="stack-body">
@@ -641,6 +683,8 @@ button { cursor: pointer; }
     expenses: [],
     offers: [],
     scenarioId: 'swiggy',
+    scenTab: 'merchant',
+    scenQuery: '',
     amount: 1000,
     previewCardId: null,
     refMonth: '', // YYYY-MM
@@ -655,6 +699,15 @@ button { cursor: pointer; }
   const toast = msg => {
     const el = $('toast'); el.textContent = msg; el.classList.add('show');
     clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2400);
+  };
+  const evalSimpleMath = str => {
+    const clean = String(str ?? '').replace(/[₹,\s]/g, '').replace(/×/g, '*').replace(/÷/g, '/');
+    if (!clean || clean === '-') return NaN;
+    if (!/^[0-9+\-*/().]+$/.test(clean)) return NaN;
+    try {
+      const val = Function('"use strict";return (' + clean + ')')();
+      return (typeof val === 'number' && isFinite(val) && val > 0) ? Math.round(val * 100) / 100 : NaN;
+    } catch { return NaN; }
   };
 
   const isReturnTx = tx => {
@@ -911,7 +964,7 @@ button { cursor: pointer; }
     CARDS.forEach(c => {
       stats[c.id] = {
         monthSpend: 0, qtrSpend: 0, fySpend: 0, periodSpend: 0,
-        periodTxns: 0, periodReturns: [], allReturns: [],
+        periodTxns: 0, totalFreq: 0, periodReturns: [], allReturns: [],
         // Bucket trackers (for refYM month)
         hsbc10Spend: 0, hsbc15Spend: 0, hsbc0Spend: 0,
         pp10Spend: 0, pp5Spend: 0, pp1Spend: 0,
@@ -969,6 +1022,7 @@ button { cursor: pointer; }
       const inFY = inRange(iso, fyWin.start, fyWin.end);
       const inP = inRange(iso, activeWin.start, activeWin.end);
 
+      s.totalFreq++;
       if (inM) s.monthSpend += amt;
       if (inQ) s.qtrSpend += amt;
       if (inFY) s.fySpend += amt;
@@ -1253,9 +1307,17 @@ button { cursor: pointer; }
 
   /* ---------- Renderers ---------- */
   function renderScenarioPills() {
+    const q = state.scenQuery.trim().toLowerCase();
+    const list = q
+      ? SCENARIOS.filter(s => s.label.toLowerCase().includes(q) || (s.alert && s.alert.toLowerCase().includes(q)))
+      : SCENARIOS.filter(s => s.row === state.scenTab);
+    document.querySelectorAll('#scenTabs .scen-tab').forEach(b => {
+      b.classList.toggle('active', !q && b.dataset.scentab === state.scenTab);
+    });
     const mk = s => `<button class="cat-pill ${state.scenarioId === s.id ? 'active' : ''}" data-scen="${s.id}">${ICONS[s.icon] || ''}${esc(s.label)}</button>`;
-    $('rowMajor').innerHTML = SCENARIOS.filter(s => s.row === 'major').map(mk).join('');
-    $('rowMerchant').innerHTML = SCENARIOS.filter(s => s.row === 'merchant').map(mk).join('');
+    $('scenPillGrid').innerHTML = list.length
+      ? list.map(mk).join('')
+      : `<div style="font-size:12.5px;color:#94a3b8;padding:6px 2px;">No matching category or merchant.</div>`;
   }
 
   function renderStackAdvisor(ctx) {
@@ -1354,8 +1416,9 @@ button { cursor: pointer; }
         <td class="r num" style="font-weight:700;color:var(--rose);">${fmtINR(r.amt)}</td>
       </tr>`).join('');
 
-    // Render 9 cards
-    $('cardsGrid').innerHTML = CARDS.map(c => {
+    // Render 9 cards ordered by frequency in uploaded dataset (without displaying raw frequency)
+    const orderedCards = [...CARDS].sort((a, b) => (ctx.stats[b.id].totalFreq - ctx.stats[a.id].totalFreq) || (CARDS.indexOf(a) - CARDS.indexOf(b)));
+    $('cardsGrid').innerHTML = orderedCards.map(c => {
       const s = ctx.stats[c.id];
       const retCount = s.periodReturns.length;
       const retAmt = s.periodReturns.reduce((a, b) => a + b.amt, 0);
@@ -1432,8 +1495,8 @@ button { cursor: pointer; }
               <div class="c-kpi-val num em">${fmtINR(s.estRewardPeriod)}</div>
             </div>
             <div>
-              <div class="c-kpi-lbl">Txns</div>
-              <div class="c-kpi-val num">${s.periodTxns}</div>
+              <div class="c-kpi-lbl">${state.period === 'fy' ? esc(ctx.qWin.label) : esc(ctx.fyWin.label)}</div>
+              <div class="c-kpi-val num">${fmtINR(state.period === 'fy' ? s.qtrSpend : s.fySpend)}</div>
             </div>
           </div>
 
@@ -1551,10 +1614,19 @@ button { cursor: pointer; }
         renderAll();
         return;
       }
+      const tabBtn = e.target.closest('.scen-tab');
+      if (tabBtn) {
+        state.scenTab = tabBtn.dataset.scentab;
+        state.scenQuery = '';
+        $('scenSearch').value = '';
+        renderScenarioPills();
+        return;
+      }
       const amtBtn = e.target.closest('.amt-pill');
       if (amtBtn) {
         state.amount = Number(amtBtn.dataset.amt) || 1000;
         $('customAmt').value = '';
+        $('customAmtEval').classList.remove('show');
         document.querySelectorAll('.amt-pill').forEach(b => b.classList.toggle('active', b === amtBtn));
         renderAll();
         return;
@@ -1583,12 +1655,27 @@ button { cursor: pointer; }
     });
 
     $('customAmt').addEventListener('input', e => {
-      const v = Number(e.target.value);
-      if (v > 0) {
+      const raw = e.target.value.trim();
+      const v = evalSimpleMath(raw);
+      const pill = $('customAmtEval');
+      if (!isNaN(v) && v > 0) {
         state.amount = v;
         document.querySelectorAll('.amt-pill').forEach(b => b.classList.remove('active'));
+        if (/[+\-*/()×÷]/.test(raw.replace(/^-/, ''))) {
+          pill.textContent = `= ${fmtINR(v)}`;
+          pill.classList.add('show');
+        } else {
+          pill.classList.remove('show');
+        }
         renderAll();
+      } else {
+        pill.classList.remove('show');
       }
+    });
+
+    $('scenSearch').addEventListener('input', e => {
+      state.scenQuery = e.target.value;
+      renderScenarioPills();
     });
 
     $('refMonthSel').addEventListener('change', e => {

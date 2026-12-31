@@ -144,7 +144,11 @@ button { cursor: pointer; }
 }
 .seg button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 
-.f-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.f-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.f-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (min-width: 560px) {
+  .f-grid { grid-template-columns: 1fr 1fr; }
+}
 .f-full { grid-column: 1 / -1; }
 .field { display: flex; flex-direction: column; gap: 5px; position: relative; }
 .field label {
@@ -204,17 +208,37 @@ button { cursor: pointer; }
   padding: 12px; display: flex; flex-direction: column; gap: 10px;
 }
 .people-selected {
-  display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; align-items: center;
+  display: flex; flex-direction: column; gap: 6px; min-height: 28px;
 }
-.p-tag {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700;
-  background: var(--accent); color: #fff;
+.p-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+  padding: 6px 8px 6px 10px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border);
 }
-.p-tag button {
-  border: 0; background: rgba(255,255,255,.25); color: #fff; width: 16px; height: 16px;
-  border-radius: 50%; display: grid; place-items: center; font-size: 10px; padding: 0;
+.p-name {
+  font-weight: 700; font-size: 13px; color: var(--text);
+  min-width: 74px; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+.p-amt-inp {
+  flex: 1; min-width: 0; height: 32px; border: 1px solid var(--border); border-radius: 8px;
+  padding: 0 9px; background: var(--bg); font-size: 13px; font-weight: 600;
+}
+.p-amt-inp:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+.p-amt-eval {
+  font-size: 11px; font-weight: 700; color: var(--accent); white-space: nowrap;
+}
+.p-rm-btn {
+  border: 0; background: var(--surface-2); color: var(--text-3); width: 26px; height: 26px;
+  border-radius: 50%; display: grid; place-items: center; font-size: 11px; padding: 0; flex-shrink: 0;
+}
+.p-rm-btn:hover { background: var(--rose-soft); color: var(--rose); }
+.split-recon {
+  display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 7px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+  background: var(--emerald-soft); color: #065f46; border: 1px solid #a7f3d0;
+}
+.split-recon.warn { background: var(--amber-soft); color: #92400e; border-color: #fde68a; }
+.split-recon.show { display: flex; }
 
 /* KPI Strip */
 .kpi {
@@ -321,6 +345,43 @@ table.tbl tr:hover td { background: #fafbff; }
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* Custom Touch-Friendly Autocomplete Dropdowns */
+.ac-wrap { position: relative; width: 100%; }
+.ac-wrap .inp { padding-right: 34px; }
+.ac-clear {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 26px; height: 26px; border: 0; border-radius: 50%;
+  background: var(--surface-2); color: var(--text-3);
+  display: none; place-items: center; font-size: 12px; padding: 0; z-index: 2;
+}
+.ac-clear.show { display: grid; }
+.ac-clear:hover { background: var(--border); color: var(--text); }
+.ac-menu {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 55;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: 12px; box-shadow: 0 12px 30px rgba(15,23,42,.15);
+  max-height: 236px; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; display: none; padding: 4px;
+}
+.ac-menu.open { display: block; }
+.ac-opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; min-height: 44px; padding: 9px 11px; border: 0; border-radius: 8px;
+  background: transparent; text-align: left; font-size: 14px; color: var(--text);
+  transition: background .1s;
+}
+.ac-opt:hover, .ac-opt.hi { background: var(--accent-soft); color: var(--accent); }
+.ac-opt-main { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-opt-sub {
+  font-size: 11px; font-weight: 700; color: var(--text-3); flex-shrink: 0;
+  padding: 2px 7px; border-radius: 999px; background: var(--surface-2);
+}
+.ac-opt:hover .ac-opt-sub, .ac-opt.hi .ac-opt-sub { background: rgba(37,99,235,.12); color: var(--accent); }
+@media (max-width: 767px) {
+  .inp, .sel { font-size: 16px; min-height: 42px; }
+  .inp-lg { font-size: 19px; height: 48px; }
+}
+
 @media (min-width: 768px) {
   .grid-2 { grid-template-columns: repeat(2, 1fr); }
   .grid-3 { grid-template-columns: repeat(3, 1fr); }
@@ -331,7 +392,7 @@ table.tbl tr:hover td { background: #fafbff; }
   .bnav { display: none; }
   .main-wrap { padding-bottom: 32px; }
   .content { padding: 20px 24px; }
-  .add-layout { display: grid; grid-template-columns: 1.25fr .95fr; gap: 18px; align-items: start; }
+  .add-layout { max-width: 760px; margin: 0 auto; width: 100%; }
 }
 </style>
 </head>
@@ -400,13 +461,69 @@ table.tbl tr:hover td { background: #fafbff; }
               <div class="f-grid">
                 <div class="field">
                   <label>Reason <span class="auto-pill" id="autoCatBadge">Category: Auto</span></label>
-                  <input class="inp" id="fReason" list="dlReasons" placeholder="e.g., Dinner, Groceries, Train" required>
-                  <datalist id="dlReasons"></datalist>
+                  <div class="ac-wrap">
+                    <input class="inp" id="fReason" placeholder="Tap or type (e.g., Dinner, Groceries, Train)" required>
+                    <button type="button" class="ac-clear" data-clear="fReason" aria-label="Clear">✕</button>
+                    <div class="ac-menu" id="ac-fReason"></div>
+                  </div>
                 </div>
 
                 <div class="field">
-                  <label>Amount (₹) <span class="auto-pill em" id="autoSelfFlagBadge">Self Flag: 0</span></label>
-                  <input class="inp inp-lg num" id="fAmount" type="number" step="0.01" min="0" placeholder="0" required>
+                  <label>
+                    <span>Amount (₹) <span class="auto-pill" id="amtMathPreview" style="display:none;"></span></span>
+                    <span class="auto-pill em" id="autoSelfFlagBadge">Self Flag: 0</span>
+                  </label>
+                  <input class="inp inp-lg num" id="fAmount" type="text" placeholder="0 or 990/4-330/3+20" required>
+                </div>
+
+                <!-- My Share & Split Among (Right near Amount) -->
+                <div class="field f-full">
+                  <label>Split Among &amp; My Share (₹) <span class="auto-pill" id="mathPreview" style="display:none;"></span></label>
+                  <div class="chip-wrap" id="splitModeChips" style="margin-bottom:8px;">
+                    <button type="button" class="chip active" data-split="full">Full (100%)</button>
+                    <button type="button" class="chip" data-split="2">÷2</button>
+                    <button type="button" class="chip" data-split="3">÷3</button>
+                    <button type="button" class="chip" data-split="4">÷4</button>
+                    <button type="button" class="chip" data-split="0">₹0 (For Others)</button>
+                    <button type="button" class="chip" data-split="custom">Custom / Math</button>
+                    <button type="button" class="chip" data-split="friends">+ Split People</button>
+                  </div>
+
+                  <div class="sub-box" id="splitDetailsBox" style="display:none;">
+                    <div class="f-grid">
+                      <div class="field">
+                        <label>My Share (math e.g. 990/4-330/3+20)</label>
+                        <input class="inp num" id="fMyShare" type="text" placeholder="e.g., 250 or 990/4-330/3+20">
+                      </div>
+                      <div class="field">
+                        <label>Splitwise Flag</label>
+                        <select class="sel" id="fSplitwise">
+                          <option value="">Blank (Not on Splitwise)</option>
+                          <option value="1">1 (Tracked on Splitwise)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label>
+                        <span>Col 16: Split with Friends (optional custom ₹ / math → exported in brackets)</span>
+                        <button type="button" class="btn btn-ghost btn-sm" id="btnToggleMoreFriends" style="height:22px;padding:0 6px;font-size:11px;">+ More</button>
+                      </label>
+                      <div class="people-selected" id="selectedPeopleBox">
+                        <span style="font-size:12px;color:var(--text-3);">No friends selected yet — tap below or search name</span>
+                      </div>
+                      <div class="split-recon" id="splitReconBar"></div>
+                      <div class="chip-wrap" id="friendFreqChips"></div>
+                      <div style="display:flex;gap:6px;margin-top:4px;align-items:center;">
+                        <div class="ac-wrap" style="flex:1;">
+                          <input class="inp" id="fAddPersonInp" placeholder="Tap or type friend name to add" style="height:38px;">
+                          <button type="button" class="ac-clear" data-clear="fAddPersonInp" aria-label="Clear">✕</button>
+                          <div class="ac-menu" id="ac-fAddPersonInp"></div>
+                        </div>
+                        <button type="button" class="btn btn-sm" id="btnAddPerson" style="height:38px;padding:0 14px;">Add</button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- Live 1-line Smart Card Tip -->
@@ -420,12 +537,15 @@ table.tbl tr:hover td { background: #fafbff; }
                   </div>
                 </div>
 
-                <!-- Paid By -->
+                <!-- Paid By (Blank = Self, no Self pre-fill) -->
                 <div class="field f-full">
-                  <label>Paid By <span style="font-weight:500;color:var(--text-3);">Quick chips ranked by frequency</span></label>
+                  <label>Paid By <span class="auto-pill em" id="paidByStatus">Self</span></label>
                   <div class="chip-wrap" id="paidByChips" style="margin-bottom:6px;"></div>
-                  <input class="inp" id="fPaidBy" list="dlFriends" value="Self" placeholder="Self or Friend name">
-                  <datalist id="dlFriends"></datalist>
+                  <div class="ac-wrap">
+                    <input class="inp" id="fPaidBy" value="" placeholder="Leave blank for Self, or type friend name">
+                    <button type="button" class="ac-clear" data-clear="fPaidBy" aria-label="Clear">✕</button>
+                    <div class="ac-menu" id="ac-fPaidBy"></div>
+                  </div>
                 </div>
 
                 <!-- Payment Method (Bank) with Inline SVG Logos -->
@@ -441,82 +561,48 @@ table.tbl tr:hover td { background: #fafbff; }
                   <input class="inp" id="fTypeOfCard" placeholder="Optional sub-type (e.g., 10%, Debit, UPI, Amex 6001)">
                 </div>
 
-                <!-- My Share & Split With Friends (Column 16: People) -->
-                <div class="field f-full">
-                  <label>My Share (₹) &amp; Split People <span class="auto-pill" id="mathPreview" style="display:none;"></span></label>
-                  <div class="chip-wrap" id="splitModeChips" style="margin-bottom:8px;">
-                    <button type="button" class="chip active" data-split="full">Full (100%)</button>
-                    <button type="button" class="chip" data-split="2">÷2</button>
-                    <button type="button" class="chip" data-split="3">÷3</button>
-                    <button type="button" class="chip" data-split="4">÷4</button>
-                    <button type="button" class="chip" data-split="0">₹0 (For Others)</button>
-                    <button type="button" class="chip" data-split="custom">Custom / Math</button>
-                    <button type="button" class="chip" data-split="friends">+ Split People</button>
+                <!-- Date & 15-min Rounded Time (always 2-col) -->
+                <div class="f-full f-grid-2">
+                  <div class="field">
+                    <label>Date <span class="auto-pill" id="autoMonthBadge">Dec-26</span></label>
+                    <input class="inp num" id="fDate" type="date" required>
                   </div>
-
-                  <div class="sub-box" id="splitDetailsBox" style="display:none;">
-                    <div class="f-grid">
-                      <div class="field">
-                        <label>My Share (supports math e.g. 900/4)</label>
-                        <input class="inp num" id="fMyShare" placeholder="e.g., 250 or 900/4">
-                      </div>
-                      <div class="field">
-                        <label>Splitwise Flag</label>
-                        <select class="sel" id="fSplitwise">
-                          <option value="">Blank (Not on Splitwise)</option>
-                          <option value="1">1 (Tracked on Splitwise)</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div class="field">
-                      <label>
-                        <span>Col 16: People (Names only · stored with <code>; </code>)</span>
-                        <button type="button" class="btn btn-ghost btn-sm" id="btnToggleMoreFriends" style="height:22px;padding:0 6px;font-size:11px;">+ More</button>
-                      </label>
-                      <div class="people-selected" id="selectedPeopleBox">
-                        <span style="font-size:12px;color:var(--text-3);">No friends selected yet — tap below or add name</span>
-                      </div>
-                      <div class="chip-wrap" id="friendFreqChips"></div>
-                      <div style="display:flex;gap:6px;margin-top:4px;">
-                        <input class="inp" id="fAddPersonInp" list="dlFriends" placeholder="Type friend name & press Add" style="height:34px;font-size:13px;">
-                        <button type="button" class="btn btn-sm" id="btnAddPerson" style="height:34px;">Add</button>
-                      </div>
-                    </div>
+                  <div class="field">
+                    <label>Time (15-min)</label>
+                    <input class="inp num" id="fTime" placeholder="e.g., 7:30 PM">
                   </div>
-                </div>
-
-                <!-- Date & 15-min Rounded Time -->
-                <div class="field">
-                  <label>Date <span class="auto-pill" id="autoMonthBadge">Dec-26</span></label>
-                  <input class="inp num" id="fDate" type="date" required>
-                </div>
-                <div class="field">
-                  <label>Time (15-min rounded)</label>
-                  <input class="inp num" id="fTime" placeholder="e.g., 7:30 PM">
                 </div>
 
                 <!-- Comments & Additional Notes -->
                 <div class="field">
                   <label>Comments (Merchant / Platform)</label>
-                  <input class="inp" id="fComments" list="dlComments" placeholder="e.g., Swiggy, BookMyShow, Hunger Box">
-                  <datalist id="dlComments"></datalist>
+                  <div class="ac-wrap">
+                    <input class="inp" id="fComments" placeholder="Tap or type (e.g., Swiggy, BookMyShow, Hunger Box)">
+                    <button type="button" class="ac-clear" data-clear="fComments" aria-label="Clear">✕</button>
+                    <div class="ac-menu" id="ac-fComments"></div>
+                  </div>
                 </div>
                 <div class="field">
                   <label>Additional Notes</label>
-                  <input class="inp" id="fNotes" list="dlNotes" placeholder="Optional item or context">
-                  <datalist id="dlNotes"></datalist>
+                  <div class="ac-wrap">
+                    <input class="inp" id="fNotes" placeholder="Optional item or context">
+                    <button type="button" class="ac-clear" data-clear="fNotes" aria-label="Clear">✕</button>
+                    <div class="ac-menu" id="ac-fNotes"></div>
+                  </div>
                 </div>
 
-                <!-- Column 17: Grouping & Return Flag -->
+                <!-- Column 17: Grouping & Return Flag (Return toggle only + blank input for grouping) -->
                 <div class="field f-full">
                   <label>
                     <span>Col 17: Grouping &amp; Return Flag</span>
-                    <span class="card-sub">Tag <strong>Return</strong> to exclude from card milestones</span>
+                    <span class="card-sub">Toggle <strong>Return</strong> or type a group below</span>
                   </label>
                   <div class="chip-wrap" id="groupChips" style="margin-bottom:6px;"></div>
-                  <input class="inp" id="fGroupReturn" list="dlGroups" placeholder="Optional Trip/Event name or Return">
-                  <datalist id="dlGroups"></datalist>
+                  <div class="ac-wrap">
+                    <input class="inp" id="fGroupReturn" placeholder="Type or pick a Trip / Event group (leave blank if none)">
+                    <button type="button" class="ac-clear" data-clear="fGroupReturn" aria-label="Clear">✕</button>
+                    <div class="ac-menu" id="ac-fGroupReturn"></div>
+                  </div>
                 </div>
               </div>
 
@@ -531,18 +617,23 @@ table.tbl tr:hover td { background: #fafbff; }
               <div class="f-grid">
                 <div class="field">
                   <label>Source / Type</label>
-                  <input class="inp" id="cSource" list="dlCredSources" placeholder="e.g., Salary, Friend Settlement, Cashback, Refund" required>
-                  <datalist id="dlCredSources">
-                    <option value="Salary"></option><option value="Friend Settlement"></option><option value="Cashback / Reward"></option><option value="Refund / Return"></option><option value="Dividend / Interest"></option><option value="Reimbursement"></option>
-                  </datalist>
+                  <div class="ac-wrap">
+                    <input class="inp" id="cSource" placeholder="Tap or type (e.g., Salary, Friend Settlement)" required>
+                    <button type="button" class="ac-clear" data-clear="cSource" aria-label="Clear">✕</button>
+                    <div class="ac-menu" id="ac-cSource"></div>
+                  </div>
                 </div>
                 <div class="field">
-                  <label>Amount (₹)</label>
-                  <input class="inp inp-lg num" id="cAmount" type="number" step="0.01" min="0" placeholder="0" required>
+                  <label>Amount (₹) <span class="auto-pill" id="cAmtMathPreview" style="display:none;"></span></label>
+                  <input class="inp inp-lg num" id="cAmount" type="text" placeholder="0 or 5000+1200" required>
                 </div>
                 <div class="field">
                   <label>Received From (Person / Org)</label>
-                  <input class="inp" id="cFrom" list="dlFriends" placeholder="e.g., Accordion India, Madhu, Akhil" required>
+                  <div class="ac-wrap">
+                    <input class="inp" id="cFrom" placeholder="e.g., Accordion India, Madhu, Akhil" required>
+                    <button type="button" class="ac-clear" data-clear="cFrom" aria-label="Clear">✕</button>
+                    <div class="ac-menu" id="ac-cFrom"></div>
+                  </div>
                 </div>
                 <div class="field">
                   <label>Date</label>
@@ -566,18 +657,6 @@ table.tbl tr:hover td { background: #fafbff; }
                 <button type="submit" class="btn btn-emerald">Save Credit</button>
               </div>
             </form>
-          </div>
-
-          <!-- RECENT 10 FEED -->
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <h3 class="card-title">Recent 10 Entries</h3>
-                <div class="card-sub" id="recentSub">Synced offline in FinanceTrackerProV4</div>
-              </div>
-              <button class="btn btn-ghost btn-sm" data-tab-jump="history">View All →</button>
-            </div>
-            <div class="tx-list" id="recentList"></div>
           </div>
         </div>
       </section>
@@ -861,8 +940,8 @@ table.tbl tr:hover td { background: #fafbff; }
     <div class="f-grid">
       <div class="field"><label>Reason</label><input class="inp" id="eReason" list="dlReasons"></div>
       <div class="field"><label>Category</label><input class="inp" id="eCat" list="dlCats"></div>
-      <div class="field"><label>Amount (₹)</label><input class="inp num" id="eAmount" type="number" step="0.01"></div>
-      <div class="field"><label>My Share (₹)</label><input class="inp num" id="eShare" type="number" step="0.01"></div>
+      <div class="field"><label>Amount (₹ or math)</label><input class="inp num" id="eAmount" type="text"></div>
+      <div class="field"><label>My Share (₹ or math)</label><input class="inp num" id="eShare" type="text"></div>
       <div class="field"><label>Paid By</label><input class="inp" id="ePaidBy" list="dlFriends"></div>
       <div class="field"><label>Bank</label><input class="inp" id="eBank" list="dlBanks"></div>
       <div class="field"><label>Date</label><input class="inp num" id="eDate" type="date"></div>
@@ -871,7 +950,7 @@ table.tbl tr:hover td { background: #fafbff; }
       <div class="field"><label>Splitwise Flag</label><select class="sel" id="eSplitwise"><option value="">Blank</option><option value="1">1</option></select></div>
       <div class="field f-full"><label>Comments</label><input class="inp" id="eComments"></div>
       <div class="field f-full"><label>Additional Notes</label><input class="inp" id="eNotes"></div>
-      <div class="field f-full"><label>Col 16: People (semicolon separated <code>; </code>)</label><input class="inp" id="ePeople" placeholder="e.g., Dheeraj; Vasu; Prabhath"></div>
+      <div class="field f-full"><label>Col 16: People (<code>; </code> separated · custom amt in brackets)</label><input class="inp" id="ePeople" placeholder="e.g., Madhu (450); Akhil (350) or Dheeraj; Vasu"></div>
       <div class="field f-full">
         <label>Col 17: Grouping &amp; Return Flag <button type="button" class="btn btn-sm" id="eSetReturnBtn" style="height:22px;font-size:11px;">Toggle Return</button></label>
         <input class="inp" id="eGroupReturn" list="dlGroups" placeholder="Trip/Event name or Return">
@@ -899,6 +978,9 @@ table.tbl tr:hover td { background: #fafbff; }
   </div>
 </div>
 
+<datalist id="dlReasons"></datalist>
+<datalist id="dlFriends"></datalist>
+<datalist id="dlGroups"></datalist>
 <datalist id="dlBanks">
   <option value="HSBC Live"></option><option value="HDFC PhonePe"></option><option value="Airtel Axis"></option><option value="HDFC Diners"></option>
   <option value="Axis Select"></option><option value="ICICI Sapphiro"></option><option value="ICICI MMT"></option><option value="Axis Debit"></option>
@@ -1020,21 +1102,65 @@ table.tbl tr:hover td { background: #fafbff; }
     return v === 'return' || v === 'returned' || v === 'refund';
   };
 
-  // Parse People column supporting BOTH ';' (canonical) and ',' (legacy CSV)
-  const parsePeopleList = str => {
+  // Parse People column supporting BOTH ';' (canonical) & ',' (legacy CSV) AND optional bracketed amounts: "Madhu (450); Akhil"
+  const round2 = v => Math.round((Number(v) || 0) * 100) / 100;
+  const fmtCleanNum = v => {
+    const r = round2(v);
+    return Number.isInteger(r) ? String(r) : String(r);
+  };
+
+  const parsePeopleDetailed = str => {
     if (!str) return [];
     const seen = new Set();
     const out = [];
-    String(str).split(/[;,]+/).forEach(p => {
-      const n = p.trim();
-      if (n && n.toLowerCase() !== 'self' && !seen.has(n.toLowerCase())) {
-        seen.add(n.toLowerCase());
-        out.push(n);
+    String(str).split(/[;,]+/).forEach(raw => {
+      const t = raw.trim();
+      if (!t) return;
+      let name = t, amount = null;
+      const m = t.match(/^(.+?)\s*\(\s*₹?\s*([0-9.,+\-*/()×÷\s]+)\s*\)$/);
+      if (m) {
+        name = m[1].trim();
+        const ev = evalSimpleMath(m[2]);
+        if (!isNaN(ev) && ev > 0) amount = round2(ev);
+      }
+      if (name && name.toLowerCase() !== 'self' && !seen.has(name.toLowerCase())) {
+        seen.add(name.toLowerCase());
+        out.push({ name, amount });
       }
     });
     return out;
   };
-  const formatPeopleList = arr => parsePeopleList(Array.isArray(arr) ? arr.join('; ') : arr).join('; ');
+
+  const parsePeopleList = str => parsePeopleDetailed(str).map(p => p.name);
+
+  const formatPeopleList = input => {
+    let items = [];
+    if (Array.isArray(input)) {
+      input.forEach(p => {
+        if (typeof p === 'string') {
+          items.push(...parsePeopleDetailed(p));
+        } else if (p && p.name) {
+          const rawAmt = p.customAmt !== undefined ? p.customAmt : p.amount;
+          let amt = null;
+          if (rawAmt !== '' && rawAmt !== null && rawAmt !== undefined) {
+            const ev = evalSimpleMath(String(rawAmt));
+            if (!isNaN(ev) && ev > 0) amt = round2(ev);
+          }
+          items.push({ name: p.name.trim(), amount: amt });
+        }
+      });
+    } else {
+      items = parsePeopleDetailed(input);
+    }
+    const seen = new Set();
+    const out = [];
+    items.forEach(it => {
+      if (!it.name || it.name.toLowerCase() === 'self' || seen.has(it.name.toLowerCase())) return;
+      seen.add(it.name.toLowerCase());
+      out.push(it.amount !== null && it.amount > 0 ? `${it.name} (${fmtCleanNum(it.amount)})` : it.name);
+    });
+    return out.join('; ');
+  };
 
   const todayISO = () => {
     const d = new Date();
@@ -1088,15 +1214,26 @@ table.tbl tr:hover td { background: #fafbff; }
     return isFinite(v) ? v : 0;
   };
 
-  // Safe inline math evaluator for My Share (e.g., "900/4", "1200-300", "450+120")
+  // Safe inline math evaluator (supports expressions like '990/4-330/3+20', '(500+120)/2', × and ÷)
+  const hasMathOp = str => {
+    const s = String(str ?? '').trim();
+    return s.length > 0 && /[+\-*/()×÷]/.test(s.replace(/^-/, ''));
+  };
   const evalSimpleMath = str => {
-    const clean = String(str ?? '').replace(/[₹,\s]/g, '');
-    if (!clean) return NaN;
+    const clean = String(str ?? '')
+      .replace(/[₹,\s]/g, '')
+      .replace(/×/g, '*')
+      .replace(/÷/g, '/');
+    if (!clean || clean === '-' || clean === '—') return NaN;
     if (!/^[0-9+\-*/().]+$/.test(clean)) return NaN;
     try {
       const val = Function('"use strict";return (' + clean + ')')();
       return (typeof val === 'number' && isFinite(val) && val >= 0) ? Math.round(val * 100) / 100 : NaN;
     } catch { return NaN; }
+  };
+  const evalAmount = str => {
+    const ev = evalSimpleMath(str);
+    return isNaN(ev) ? parseNum(str) : ev;
   };
 
   const lookupCategory = reason => {
@@ -1213,6 +1350,7 @@ table.tbl tr:hover td { background: #fafbff; }
     const commCounts = {};
     const noteCounts = {};
     const credBankCounts = {};
+    const bankCounts = {};
 
     const addFreq = (map, raw) => {
       const n = String(raw || '').trim();
@@ -1228,10 +1366,16 @@ table.tbl tr:hover td { background: #fafbff; }
       const pb = String(tx.paidBy || '').trim();
       if (pb && pb.toLowerCase() !== 'self') addFreq(friendCounts, pb);
       parsePeopleList(tx.people).forEach(p => addFreq(friendCounts, p));
+      if (tx.bank) addFreq(bankCounts, tx.bank);
       if (tx.groupReturn && !isReturnTx(tx)) addFreq(groupCounts, tx.groupReturn);
       if (tx.comments) addFreq(commCounts, tx.comments);
       if (tx.additionalNotes) addFreq(noteCounts, tx.additionalNotes);
     }
+    BANK_ORDER.forEach((b, idx) => {
+      const k = b.toLowerCase();
+      if (!bankCounts[k]) bankCounts[k] = { best: b, count: 0, seedRank: idx };
+      else bankCounts[k].seedRank = idx;
+    });
 
     for (const cr of state.credits) {
       if (cr.bank) addFreq(credBankCounts, cr.bank);
@@ -1253,6 +1397,7 @@ table.tbl tr:hover td { background: #fafbff; }
 
     return {
       friends: sortFreq(friendCounts),
+      banks: sortFreq(bankCounts),
       groups: sortFreq(groupCounts),
       comments: sortFreq(commCounts).slice(0, 80),
       notes: sortFreq(noteCounts).slice(0, 80),
@@ -1299,8 +1444,14 @@ table.tbl tr:hover td { background: #fafbff; }
   }
 
   /* ---------- Form Dynamic UI ---------- */
+  function getRankedBanks() {
+    const idx = state.idx || buildIndexes();
+    return (idx.banks && idx.banks.length) ? idx.banks.map(x => x.best) : BANK_ORDER;
+  }
+
   function renderBankChips() {
-    $('bankChips').innerHTML = BANK_ORDER.map(b => `
+    const ranked = getRankedBanks();
+    $('bankChips').innerHTML = ranked.map(b => `
       <button type="button" class="chip ${state.selectedBank === b ? 'active' : ''}" data-bank="${esc(b)}">
         ${getBankLogo(b)}<span>${esc(b)}</span>
       </button>`).join('') + `<button type="button" class="chip ${state.selectedBank === '' ? 'active' : ''}" data-bank="">None</button>`;
@@ -1328,41 +1479,35 @@ table.tbl tr:hover td { background: #fafbff; }
 
   function renderFormDynamicChips() {
     const idx = buildIndexes();
+    state.idx = idx;
 
-    // Paid By quick chips (Self + top 6 friends)
-    const pbVal = $('fPaidBy').value.trim() || 'Self';
-    const pbTop = [{ best:'Self', count: state.expenses.filter(x => String(x.paidBy||'').trim().toLowerCase()==='self').length }, ...idx.friends.slice(0, 6)];
+    // Paid By quick chips (Self + top 6 friends by frequency, no frequency badges displayed); blank input = Self
+    const pbRaw = $('fPaidBy').value.trim();
+    const pbVal = pbRaw || 'Self';
+    const isSelfPB = pbVal.toLowerCase() === 'self';
+    $('paidByStatus').textContent = pbVal;
+    $('paidByStatus').className = 'auto-pill ' + (isSelfPB ? 'em' : 'amb');
+    const pbTop = [{ best:'Self' }, ...idx.friends.slice(0, 6)];
     $('paidByChips').innerHTML = pbTop.map(f =>
-      `<button type="button" class="chip ${pbVal.toLowerCase() === f.best.toLowerCase() ? 'active' : ''}" data-paidby="${esc(f.best)}">${esc(f.best)}${f.count ? `<span class="cnt">${f.count}</span>` : ''}</button>`
+      `<button type="button" class="chip ${pbVal.toLowerCase() === f.best.toLowerCase() ? 'active' : ''}" data-paidby="${esc(f.best)}">${esc(f.best)}</button>`
     ).join('');
 
-    // Frequency-ranked Friends for Col 16 (People)
+    // Frequency-ranked Friends for Col 16 (People) — ordered by frequency, no frequency badges displayed
     const limit = state.showMoreFriends ? 40 : 12;
     const shown = idx.friends.slice(0, limit);
-    const selLow = new Set(state.selectedPeople.map(p => p.toLowerCase()));
+    const selLow = new Set(state.selectedPeople.map(p => p.name.toLowerCase()));
     $('friendFreqChips').innerHTML = shown.map(f =>
-      `<button type="button" class="chip ${selLow.has(f.best.toLowerCase()) ? 'active-accent' : ''}" data-toggle-person="${esc(f.best)}">${esc(f.best)}${f.count ? `<span class="cnt">${f.count}</span>` : ''}</button>`
+      `<button type="button" class="chip ${selLow.has(f.best.toLowerCase()) ? 'active-accent' : ''}" data-toggle-person="${esc(f.best)}">${esc(f.best)}</button>`
     ).join('');
     $('btnToggleMoreFriends').textContent = state.showMoreFriends ? 'Show Less' : `+ More (${idx.friends.length})`;
 
-    // Selected People pills
-    if (!state.selectedPeople.length) {
-      $('selectedPeopleBox').innerHTML = `<span style="font-size:12px;color:var(--text-3);">No friends selected yet — tap below or add name</span>`;
-    } else {
-      $('selectedPeopleBox').innerHTML = state.selectedPeople.map(p =>
-        `<span class="p-tag">${esc(p)} <button type="button" data-rm-person="${esc(p)}">✕</button></span>`
-      ).join('');
-    }
+    renderSelectedPeopleRows();
 
-    // Col 17: Grouping & Return Flag quick chips
+    // Col 17: Grouping & Return Flag — ONLY Return toggle button (trips/events typed or picked via input)
     const curGrp = $('fGroupReturn').value.trim();
     const isRet = curGrp.toLowerCase() === 'return';
     $('groupChips').innerHTML =
-      `<button type="button" class="chip ${isRet ? 'active-rose' : ''}" data-grp="Return">Return (Exclude Milestone)</button>` +
-      idx.groups.slice(0, 7).map(g =>
-        `<button type="button" class="chip ${curGrp.toLowerCase() === g.best.toLowerCase() ? 'active-violet' : ''}" data-grp="${esc(g.best)}">${esc(g.best)}${g.count ? `<span class="cnt">${g.count}</span>` : ''}</button>`
-      ).join('') +
-      (curGrp ? `<button type="button" class="chip" data-grp="">Clear</button>` : '');
+      `<button type="button" class="chip ${isRet ? 'active-rose' : ''}" data-toggle-return="1">${isRet ? '✓ Return (Excluded from Milestones)' : 'Mark as Return (Exclude Milestone)'}</button>`;
 
     // Credit bank quick chips
     const cBanks = idx.credBanks.length ? idx.credBanks.slice(0, 8).map(x => x.best) : ['Axis Debit', 'SBI Debit', 'Andhra Bank', 'HDFC Diners', 'Airtel Axis'];
@@ -1371,58 +1516,169 @@ table.tbl tr:hover td { background: #fafbff; }
       `<button type="button" class="chip ${curCB === b ? 'active' : ''}" data-cbank="${esc(b)}">${getBankLogo(b)}<span>${esc(b)}</span></button>`
     ).join('');
 
-    // Datalists
-    $('dlReasons').innerHTML = Object.keys(state.reasonMap).sort().map(r => `<option value="${esc(r)}"></option>`).join('');
+    // Sync clear-button visibility on autocomplete inputs
+    syncAcClearButtons();
+
+    // Datalists for Edit Modal & Category Studio
+    if ($('dlReasons')) $('dlReasons').innerHTML = Object.keys(state.reasonMap).sort().map(r => `<option value="${esc(r)}"></option>`).join('');
     const cats = Array.from(new Set(Object.values(state.reasonMap))).sort();
-    $('dlCats').innerHTML = cats.map(c => `<option value="${esc(c)}"></option>`).join('');
-    $('dlFriends').innerHTML = ['Self', ...idx.friends.map(f => f.best)].map(n => `<option value="${esc(n)}"></option>`).join('');
-    $('dlComments').innerHTML = idx.comments.map(c => `<option value="${esc(c.best)}"></option>`).join('');
-    $('dlNotes').innerHTML = idx.notes.map(n => `<option value="${esc(n.best)}"></option>`).join('');
-    $('dlGroups').innerHTML = ['Return', ...idx.groups.map(g => g.best)].map(g => `<option value="${esc(g)}"></option>`).join('');
+    if ($('dlCats')) $('dlCats').innerHTML = cats.map(c => `<option value="${esc(c)}"></option>`).join('');
+    if ($('dlFriends')) $('dlFriends').innerHTML = ['Self', ...idx.friends.map(f => f.best)].map(n => `<option value="${esc(n)}"></option>`).join('');
+    if ($('dlGroups')) $('dlGroups').innerHTML = ['Return', ...idx.groups.map(g => g.best)].map(g => `<option value="${esc(g)}"></option>`).join('');
+  }
+
+  function renderSelectedPeopleRows() {
+    const box = $('selectedPeopleBox');
+    if (!box) return;
+    if (!state.selectedPeople.length) {
+      box.innerHTML = `<span style="font-size:12px;color:var(--text-3);">No friends selected yet — tap below or search name</span>`;
+      if ($('splitReconBar')) $('splitReconBar').className = 'split-recon';
+      return;
+    }
+    box.innerHTML = state.selectedPeople.map((p, i) => `
+      <div class="p-row" data-prow-idx="${i}">
+        <span class="p-name" title="${esc(p.name)}">${esc(p.name)}</span>
+        <input class="p-amt-inp num" type="text" data-person-amt="${i}" value="${esc(p.customAmt || '')}" placeholder="Equal share (or custom ₹ / math)">
+        <span class="p-amt-eval num" id="pEval-${i}"></span>
+        <button type="button" class="p-rm-btn" data-rm-person="${esc(p.name)}" aria-label="Remove">✕</button>
+      </div>
+    `).join('');
+    updateSplitPlaceholdersAndRecon();
+  }
+
+  function computeCustomPeopleSummary(amt, share) {
+    let customSum = 0;
+    let customCount = 0;
+    let autoCount = 0;
+    const resolved = state.selectedPeople.map(p => {
+      const raw = String(p.customAmt || '').trim();
+      if (!raw) {
+        autoCount++;
+        return { name: p.name, raw: '', val: null, isMath: false };
+      }
+      const ev = evalSimpleMath(raw);
+      if (!isNaN(ev) && ev > 0) {
+        customSum += ev;
+        customCount++;
+        return { name: p.name, raw, val: ev, isMath: hasMathOp(raw) };
+      }
+      autoCount++;
+      return { name: p.name, raw, val: null, isMath: false };
+    });
+    const toSplit = Math.max(0, amt - share);
+    const autoEach = autoCount > 0 ? round2(Math.max(0, toSplit - customSum) / autoCount) : 0;
+    return { resolved, customSum: round2(customSum), customCount, autoCount, autoEach, toSplit: round2(toSplit) };
+  }
+
+  function updateSplitPlaceholdersAndRecon(amtArg, shareArg) {
+    const amt = amtArg !== undefined ? amtArg : evalAmount($('fAmount').value);
+    const share = shareArg !== undefined ? shareArg : evalAmount($('fMyShare').value);
+    const bar = $('splitReconBar');
+    if (!state.selectedPeople.length) {
+      if (bar) bar.className = 'split-recon';
+      return;
+    }
+    const info = computeCustomPeopleSummary(amt, share);
+    info.resolved.forEach((r, i) => {
+      const inp = document.querySelector(`[data-person-amt="${i}"]`);
+      const evEl = $('pEval-' + i);
+      if (inp) {
+        inp.placeholder = amt > 0 ? `Equal (${fmtINR(info.autoEach)})` : 'Custom ₹ / math';
+      }
+      if (evEl) {
+        evEl.textContent = (r.isMath && r.val !== null) ? `= ₹${fmtCleanNum(r.val)}` : '';
+      }
+    });
+
+    if (!bar) return;
+    if (amt <= 0) {
+      bar.className = 'split-recon';
+      return;
+    }
+    const friendsTotal = round2(info.customSum + info.autoCount * info.autoEach);
+    const diff = round2(amt - (share + friendsTotal));
+    const hasMismatch = info.autoCount === 0 && Math.abs(diff) >= 0.5;
+    bar.className = 'split-recon show' + (hasMismatch ? ' warn' : '');
+    const exportPreview = formatPeopleList(state.selectedPeople);
+    bar.innerHTML = `
+      <span class="num">Friends: <strong>${fmtINR(friendsTotal)}</strong> · My Share: <strong>${fmtINR(share)}</strong>${hasMismatch ? ` · Diff: <strong>${fmtINR(diff)}</strong>` : ''}</span>
+      ${hasMismatch ? `<button type="button" class="btn btn-sm" id="btnSyncMyShare" style="height:24px;padding:0 8px;font-size:11px;">Set My Share = ${fmtINR(Math.max(0, amt - info.customSum))}</button>` : `<span style="font-size:11px;opacity:.85;">CSV: <code>${esc(exportPreview)}</code></span>`}
+    `;
   }
 
   function recalcShareAndFlags() {
-    const amt = parseNum($('fAmount').value);
-    const pb = ($('fPaidBy').value || 'Self').trim();
+    const rawAmt = $('fAmount').value.trim();
+    const evAmt = evalSimpleMath(rawAmt);
+    const amt = isNaN(evAmt) ? 0 : evAmt;
+
+    // Live math badge on Amount
+    const amtBadge = $('amtMathPreview');
+    if (amtBadge) {
+      if (hasMathOp(rawAmt) && !isNaN(evAmt)) {
+        amtBadge.style.display = 'inline-flex';
+        amtBadge.textContent = `= ₹${fmtCleanNum(evAmt)}`;
+      } else {
+        amtBadge.style.display = 'none';
+      }
+    }
+
     let share = amt;
     const m = state.splitMode;
+    const manualShare = Boolean($('fMyShare').dataset.manual);
 
     if (m === 'full') {
       share = amt;
-      $('fMyShare').value = amt ? String(amt) : '';
+      $('fMyShare').value = amt ? fmtCleanNum(amt) : '';
     } else if (m === '2' || m === '3' || m === '4') {
-      share = Math.round((amt / Number(m)) * 100) / 100;
-      $('fMyShare').value = amt ? String(share) : '';
-    } else if (m === '0') {
-      share = 0;
-      $('fMyShare').value = '0';
-    } else if (m === 'friends') {
-      const n = state.selectedPeople.length;
-      if (n > 0 && (!$('fMyShare').dataset.manual)) {
-        const div = pb.toLowerCase() === 'self' ? n + 1 : n + 1;
-        share = Math.round((amt / div) * 100) / 100;
-        $('fMyShare').value = amt ? String(share) : '';
+      if (!manualShare) {
+        share = round2(amt / Number(m));
+        $('fMyShare').value = amt ? fmtCleanNum(share) : '';
       } else {
         const ev = evalSimpleMath($('fMyShare').value);
-        share = isNaN(ev) ? amt : ev;
+        share = isNaN(ev) ? 0 : ev;
+      }
+    } else if (m === '0') {
+      if (!manualShare) {
+        share = 0;
+        $('fMyShare').value = '0';
+      } else {
+        const ev = evalSimpleMath($('fMyShare').value);
+        share = isNaN(ev) ? 0 : ev;
+      }
+    } else if (m === 'friends') {
+      const n = state.selectedPeople.length;
+      if (n > 0 && !manualShare) {
+        const info = computeCustomPeopleSummary(amt, 0);
+        const remaining = Math.max(0, amt - info.customSum);
+        const unassigned = 1 + info.autoCount; // Self + friends without custom amount
+        share = round2(remaining / unassigned);
+        $('fMyShare').value = amt ? fmtCleanNum(share) : '';
+      } else if (manualShare) {
+        const ev = evalSimpleMath($('fMyShare').value);
+        share = isNaN(ev) ? 0 : ev;
+      } else {
+        share = amt;
+        $('fMyShare').value = amt ? fmtCleanNum(amt) : '';
       }
     } else if (m === 'custom') {
-      const raw = $('fMyShare').value.trim();
-      const ev = evalSimpleMath(raw);
-      if (raw && /[+\-*/]/.test(raw) && !isNaN(ev)) {
-        $('mathPreview').style.display = 'inline-flex';
-        $('mathPreview').textContent = `= ${fmtINR(ev)}`;
-      } else {
-        $('mathPreview').style.display = 'none';
-      }
+      const ev = evalSimpleMath($('fMyShare').value);
       share = isNaN(ev) ? 0 : ev;
     }
 
-    if (m !== 'custom') $('mathPreview').style.display = 'none';
+    // Live math badge on My Share in ANY split mode when math operator is typed
+    const rawShare = $('fMyShare').value.trim();
+    const evShare = evalSimpleMath(rawShare);
+    if (hasMathOp(rawShare) && !isNaN(evShare)) {
+      $('mathPreview').style.display = 'inline-flex';
+      $('mathPreview').textContent = `= ₹${fmtCleanNum(evShare)}`;
+    } else {
+      $('mathPreview').style.display = 'none';
+    }
 
     const selfFlag = Math.abs(amt - share) < 0.01 ? 0 : 1;
     $('autoSelfFlagBadge').textContent = `Self Flag: ${selfFlag}`;
     $('autoSelfFlagBadge').className = 'auto-pill ' + (selfFlag === 0 ? 'em' : 'amb');
+    updateSplitPlaceholdersAndRecon(amt, share);
     return { amt, share, selfFlag };
   }
 
@@ -1445,7 +1701,8 @@ table.tbl tr:hover td { background: #fafbff; }
     }
 
     const ret = isReturnTx(tx);
-    const ppl = parsePeopleList(tx.people);
+    const pplDet = parsePeopleDetailed(tx.people);
+    const pplLabel = pplDet.map(p => p.amount !== null ? `${p.name} (₹${fmtCleanNum(p.amount)})` : p.name).join('; ');
     return `<div class="tx-row ${ret ? 'is-ret' : ''}">
       <div class="tx-left">
         <div class="tx-ico">${tx.bank ? getBankLogo(tx.bank) : `<span style="font-size:11px;font-weight:800;color:var(--text-3);">${esc((tx.paidBy||'?').slice(0,2).toUpperCase())}</span>`}</div>
@@ -1454,7 +1711,7 @@ table.tbl tr:hover td { background: #fafbff; }
             <span>${esc(tx.reason)}</span>
             <span class="badge b-cat">${esc(tx.category)}</span>
             ${ret ? '<span class="badge b-ret">Return</span>' : (tx.groupReturn ? `<span class="badge b-grp">${esc(tx.groupReturn)}</span>` : '')}
-            ${ppl.length ? `<span class="badge b-ppl">Split: ${esc(ppl.join('; '))}</span>` : ''}
+            ${pplDet.length ? `<span class="badge b-ppl">Split: ${esc(pplLabel)}</span>` : ''}
           </div>
           <div class="tx-meta">
             <span class="num">${esc(isoToDMY(tx.date))}</span>
@@ -1478,10 +1735,6 @@ table.tbl tr:hover td { background: #fafbff; }
   }
 
   function renderRecent() {
-    const list = sortedExpenses().slice(0, 10);
-    $('recentList').innerHTML = list.length
-      ? list.map(tx => txRowHTML(tx)).join('')
-      : `<div style="text-align:center;padding:28px 12px;color:var(--text-3);">No expenses yet. Add your first entry, tap <strong>Demo Data</strong>, or import <code>expense.csv</code> in <strong>Data &amp; Sync</strong>.</div>`;
     $('sideCount').textContent = `${state.expenses.length.toLocaleString('en-IN')} expenses · ${state.credits.length} credits`;
   }
 
@@ -1877,13 +2130,21 @@ table.tbl tr:hover td { background: #fafbff; }
           }
           const diff = amt - share;
           if (diff > 0.5) {
-            const ppl = parsePeopleList(tx.people);
+            const ppl = parsePeopleDetailed(tx.people);
             if (ppl.length > 0) {
-              const each = diff / ppl.length;
-              ppl.forEach(p => {
-                const f = ensure(p);
-                f.oweYou += each;
-                f.items.push({ date: tx.date, desc: `${tx.reason}${tx.comments ? ' · ' + tx.comments : ''} (Split ${ppl.length})`, delta: each, tx });
+              const explicit = ppl.filter(p => p.amount !== null && p.amount > 0);
+              const equalOnes = ppl.filter(p => p.amount === null || !(p.amount > 0));
+              const expSum = explicit.reduce((a, p) => a + p.amount, 0);
+              const remEach = equalOnes.length > 0 ? Math.max(0, diff - expSum) / equalOnes.length : 0;
+              explicit.forEach(p => {
+                const f = ensure(p.name);
+                f.oweYou += p.amount;
+                f.items.push({ date: tx.date, desc: `${tx.reason}${tx.comments ? ' · ' + tx.comments : ''} (Custom ₹${fmtCleanNum(p.amount)})`, delta: p.amount, tx });
+              });
+              equalOnes.forEach(p => {
+                const f = ensure(p.name);
+                f.oweYou += remEach;
+                f.items.push({ date: tx.date, desc: `${tx.reason}${tx.comments ? ' · ' + tx.comments : ''} (Split ${ppl.length})`, delta: remEach, tx });
               });
             } else {
               missingPeopleCount++;
@@ -2226,6 +2487,10 @@ table.tbl tr:hover td { background: #fafbff; }
   }
 
   function refreshEverything() {
+    state.idx = buildIndexes();
+    if (!$('fPaidBy').value.trim() && state.expenses.length && !state._userPickedBank) {
+      state.selectedBank = getRankedBanks()[0] || state.selectedBank;
+    }
     syncFilterDropdowns();
     renderBankChips();
     renderFormDynamicChips();
@@ -2238,22 +2503,222 @@ table.tbl tr:hover td { background: #fafbff; }
 
   function resetExpenseForm() {
     $('expForm').reset();
-    $('fPaidBy').value = 'Self';
+    $('fPaidBy').value = '';
     $('fDate').value = todayISO();
     $('fTime').value = rounded15MinTime();
     $('autoMonthBadge').textContent = isoToMonthStr($('fDate').value);
     $('autoCatBadge').textContent = 'Category: Auto';
     state.splitMode = 'full';
     state.selectedPeople = [];
+    state._userPickedBank = false;
+    state.selectedBank = getRankedBanks()[0] || 'HSBC Live';
     $('fMyShare').dataset.manual = '';
     $('splitDetailsBox').style.display = 'none';
     document.querySelectorAll('#splitModeChips .chip').forEach(c => c.classList.toggle('active', c.dataset.split === 'full'));
     $('fGroupReturn').value = '';
     $('fTypeOfCard').value = '';
+    closeAllAcMenus();
     updateSmartTip();
     renderBankChips();
     renderFormDynamicChips();
     recalcShareAndFlags();
+  }
+
+  /* ---------- Mobile-Friendly Custom Autocomplete Engine ---------- */
+  const AC_SEED_COMMENTS = ['Hunger Box','Uber','Swiggy','Swiggy Instamart','IRCTC','Rapido','Food Court','BookMyShow','Groww','Amazon','California Burrito','Flat Expense','District','Greens & More','MyGate','Airtel Thanks','Flipkart','Vijetha','Ratnadeep'];
+  const AC_CRED_SOURCES = ['Salary','Friend Settlement','Cashback / Reward','Refund / Return','Dividend / Interest','Reimbursement'];
+
+  function closeAllAcMenus(exceptId = null) {
+    document.querySelectorAll('.ac-menu.open').forEach(m => {
+      if (!exceptId || m.id !== exceptId) m.classList.remove('open');
+    });
+  }
+
+  function syncAcClearButtons() {
+    document.querySelectorAll('.ac-clear[data-clear]').forEach(btn => {
+      const inp = $(btn.dataset.clear);
+      if (inp) btn.classList.toggle('show', inp.value.trim().length > 0);
+    });
+  }
+
+  function getReasonAcItems() {
+    const freq = {};
+    for (const tx of state.expenses) {
+      const r = String(tx.reason || '').trim();
+      if (r) freq[r.toLowerCase()] = (freq[r.toLowerCase()] || 0) + 1;
+    }
+    return Object.entries(state.reasonMap)
+      .map(([r, cat]) => ({ value: r, sub: cat, count: freq[r.toLowerCase()] || 0 }))
+      .sort((a, b) => (b.count - a.count) || a.value.localeCompare(b.value));
+  }
+
+  function getFriendAcItems(excludeSelected = false) {
+    const idx = state.idx || buildIndexes();
+    const selLow = excludeSelected ? new Set(state.selectedPeople.map(p => p.name.toLowerCase())) : new Set();
+    return idx.friends
+      .filter(f => !selLow.has(f.best.toLowerCase()))
+      .map(f => ({ value: f.best, sub: '', count: f.count }));
+  }
+
+  function getCommentAcItems() {
+    const idx = state.idx || buildIndexes();
+    const seen = new Set();
+    const out = [];
+    idx.comments.forEach(c => {
+      seen.add(c.best.toLowerCase());
+      out.push({ value: c.best, sub: '', count: c.count });
+    });
+    if (out.length < 10) {
+      AC_SEED_COMMENTS.forEach(c => {
+        if (!seen.has(c.toLowerCase())) out.push({ value: c, sub: '', count: 0 });
+      });
+    }
+    return out;
+  }
+
+  function getNoteAcItems() {
+    const idx = state.idx || buildIndexes();
+    return idx.notes.map(n => ({ value: n.best, sub: '', count: n.count }));
+  }
+
+  function getGroupAcItems() {
+    const idx = state.idx || buildIndexes();
+    return idx.groups
+      .filter(g => g.best.toLowerCase() !== 'return')
+      .map(g => ({ value: g.best, sub: '', count: g.count }));
+  }
+
+  function attachAutocomplete(inputId, getItems, onPick) {
+    const inp = $(inputId);
+    const menu = $('ac-' + inputId);
+    if (!inp || !menu) return;
+    let hiIdx = -1;
+    let currentItems = [];
+    let touchMoved = false;
+    let touchY = 0;
+
+    function renderMenu() {
+      const q = inp.value.trim().toLowerCase();
+      const all = getItems();
+      let filtered;
+      if (!q) {
+        filtered = all.slice(0, 14);
+      } else {
+        const starts = all.filter(it => it.value.toLowerCase().startsWith(q));
+        const contains = all.filter(it => !it.value.toLowerCase().startsWith(q) && (it.value.toLowerCase().includes(q) || (it.sub && it.sub.toLowerCase().includes(q))));
+        filtered = [...starts, ...contains].slice(0, 14);
+      }
+      currentItems = filtered;
+      hiIdx = -1;
+      if (!filtered.length) {
+        menu.classList.remove('open');
+        return;
+      }
+      menu.innerHTML = filtered.map((it, i) => `
+        <button type="button" class="ac-opt" data-ac-idx="${i}">
+          <span class="ac-opt-main">${esc(it.value)}</span>
+          ${it.sub ? `<span class="ac-opt-sub">${esc(it.sub)}</span>` : ''}
+        </button>`).join('');
+      closeAllAcMenus(menu.id);
+      menu.classList.add('open');
+    }
+
+    function pickItem(item) {
+      if (!item) return;
+      menu.classList.remove('open');
+      if (onPick) {
+        onPick(item.value);
+      } else {
+        inp.value = item.value;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      syncAcClearButtons();
+    }
+
+    inp.addEventListener('focus', renderMenu);
+    inp.addEventListener('click', renderMenu);
+    inp.addEventListener('input', () => { syncAcClearButtons(); renderMenu(); });
+
+    inp.addEventListener('keydown', e => {
+      if (!menu.classList.contains('open')) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        hiIdx = Math.min(currentItems.length - 1, hiIdx + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        hiIdx = Math.max(0, hiIdx - 1);
+      } else if (e.key === 'Enter' && hiIdx >= 0) {
+        e.preventDefault();
+        pickItem(currentItems[hiIdx]);
+        return;
+      } else if (e.key === 'Escape') {
+        menu.classList.remove('open');
+        return;
+      } else return;
+      menu.querySelectorAll('.ac-opt').forEach((el, i) => {
+        el.classList.toggle('hi', i === hiIdx);
+        if (i === hiIdx) el.scrollIntoView({ block: 'nearest' });
+      });
+    });
+
+    menu.addEventListener('touchstart', e => {
+      touchMoved = false;
+      touchY = e.touches[0] ? e.touches[0].clientY : 0;
+    }, { passive: true });
+    menu.addEventListener('touchmove', e => {
+      const y = e.touches[0] ? e.touches[0].clientY : 0;
+      if (Math.abs(y - touchY) > 8) touchMoved = true;
+    }, { passive: true });
+    menu.addEventListener('touchend', e => {
+      if (touchMoved) return;
+      const opt = e.target.closest('.ac-opt');
+      if (opt) {
+        e.preventDefault();
+        pickItem(currentItems[Number(opt.dataset.acIdx)]);
+      }
+    });
+    menu.addEventListener('mousedown', e => {
+      const opt = e.target.closest('.ac-opt');
+      if (opt) {
+        e.preventDefault();
+        pickItem(currentItems[Number(opt.dataset.acIdx)]);
+      }
+    });
+  }
+
+  function initAutocompletes() {
+    attachAutocomplete('fReason', getReasonAcItems, val => {
+      $('fReason').value = val;
+      $('fReason').dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    attachAutocomplete('fPaidBy', () => getFriendAcItems(false), val => {
+      $('fPaidBy').value = val;
+      $('fPaidBy').dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    attachAutocomplete('fAddPersonInp', () => getFriendAcItems(true), val => {
+      if (!state.selectedPeople.some(p => p.name.toLowerCase() === val.toLowerCase())) {
+        state.selectedPeople.push({ name: val, customAmt: '' });
+      }
+      $('fAddPersonInp').value = '';
+      renderFormDynamicChips();
+      recalcShareAndFlags();
+    });
+    attachAutocomplete('fComments', getCommentAcItems);
+    attachAutocomplete('fNotes', getNoteAcItems);
+    attachAutocomplete('fGroupReturn', getGroupAcItems, val => {
+      $('fGroupReturn').value = val;
+      renderFormDynamicChips();
+    });
+    attachAutocomplete('cSource', () => AC_CRED_SOURCES.map(s => ({ value: s, sub: 'Type', count: 0 })));
+    attachAutocomplete('cFrom', () => {
+      const idx = state.idx || buildIndexes();
+      const base = [{ value: 'Accordion India', sub: 'Employer', count: 10 }];
+      return [...base, ...idx.friends.map(f => ({ value: f.best, sub: '', count: f.count }))];
+    });
+
+    document.addEventListener('pointerdown', e => {
+      if (!e.target.closest('.ac-wrap')) closeAllAcMenus();
+    });
   }
 
   /* ---------- Event Wiring ---------- */
@@ -2276,6 +2741,7 @@ table.tbl tr:hover td { background: #fafbff; }
       const bChip = e.target.closest('[data-bank]');
       if (bChip) {
         state.selectedBank = bChip.dataset.bank;
+        state._userPickedBank = true;
         $('fTypeOfCard').value = '';
         renderBankChips();
         return;
@@ -2290,9 +2756,15 @@ table.tbl tr:hover td { background: #fafbff; }
 
       const pbChip = e.target.closest('[data-paidby]');
       if (pbChip) {
-        $('fPaidBy').value = pbChip.dataset.paidby;
-        if (pbChip.dataset.paidby !== 'Self') state.selectedBank = '';
-        else if (!state.selectedBank) state.selectedBank = 'HSBC Live';
+        const chosen = pbChip.dataset.paidby;
+        if (chosen === 'Self') {
+          $('fPaidBy').value = '';
+          if (!state.selectedBank) state.selectedBank = getRankedBanks()[0] || 'HSBC Live';
+        } else {
+          $('fPaidBy').value = chosen;
+          state.selectedBank = '';
+        }
+        closeAllAcMenus();
         renderBankChips();
         renderFormDynamicChips();
         recalcShareAndFlags();
@@ -2312,9 +2784,9 @@ table.tbl tr:hover td { background: #fafbff; }
       const tpChip = e.target.closest('[data-toggle-person]');
       if (tpChip) {
         const name = tpChip.dataset.togglePerson;
-        const idx = state.selectedPeople.findIndex(p => p.toLowerCase() === name.toLowerCase());
+        const idx = state.selectedPeople.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
         if (idx >= 0) state.selectedPeople.splice(idx, 1);
-        else state.selectedPeople.push(name);
+        else state.selectedPeople.push({ name, customAmt: '' });
         renderFormDynamicChips();
         recalcShareAndFlags();
         return;
@@ -2322,16 +2794,39 @@ table.tbl tr:hover td { background: #fafbff; }
 
       const rmP = e.target.closest('[data-rm-person]');
       if (rmP) {
-        state.selectedPeople = state.selectedPeople.filter(p => p !== rmP.dataset.rmPerson);
+        state.selectedPeople = state.selectedPeople.filter(p => p.name !== rmP.dataset.rmPerson);
         renderFormDynamicChips();
         recalcShareAndFlags();
         return;
       }
 
-      const grpChip = e.target.closest('[data-grp]');
-      if (grpChip) {
-        $('fGroupReturn').value = grpChip.dataset.grp;
+      if (e.target.closest('#btnSyncMyShare')) {
+        const amt = evalAmount($('fAmount').value);
+        const info = computeCustomPeopleSummary(amt, 0);
+        const synced = round2(Math.max(0, amt - info.customSum));
+        $('fMyShare').value = fmtCleanNum(synced);
+        $('fMyShare').dataset.manual = '1';
+        recalcShareAndFlags();
+        return;
+      }
+
+      const retChip = e.target.closest('[data-toggle-return]');
+      if (retChip) {
+        const cur = $('fGroupReturn').value.trim().toLowerCase();
+        $('fGroupReturn').value = cur === 'return' ? '' : 'Return';
+        closeAllAcMenus();
         renderFormDynamicChips();
+        return;
+      }
+
+      const clrBtn = e.target.closest('[data-clear]');
+      if (clrBtn) {
+        const inp = $(clrBtn.dataset.clear);
+        if (inp) {
+          inp.value = '';
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp.focus();
+        }
         return;
       }
 
@@ -2452,7 +2947,14 @@ table.tbl tr:hover td { background: #fafbff; }
     $('fNotes').addEventListener('input', updateSmartTip);
     $('fAmount').addEventListener('input', recalcShareAndFlags);
     $('fMyShare').addEventListener('input', () => { $('fMyShare').dataset.manual = '1'; recalcShareAndFlags(); });
-    $('fPaidBy').addEventListener('input', () => { renderFormDynamicChips(); recalcShareAndFlags(); });
+    $('fPaidBy').addEventListener('input', () => {
+      const v = $('fPaidBy').value.trim();
+      if (v && v.toLowerCase() !== 'self') state.selectedBank = '';
+      else if (!state.selectedBank) state.selectedBank = getRankedBanks()[0] || 'HSBC Live';
+      renderBankChips();
+      renderFormDynamicChips();
+      recalcShareAndFlags();
+    });
     $('fDate').addEventListener('change', () => { $('autoMonthBadge').textContent = isoToMonthStr($('fDate').value); });
     $('fGroupReturn').addEventListener('input', renderFormDynamicChips);
 
@@ -2469,13 +2971,47 @@ table.tbl tr:hover td { background: #fafbff; }
       renderFormDynamicChips();
     });
 
-    $('btnAddPerson').addEventListener('click', () => {
+    $('selectedPeopleBox').addEventListener('input', e => {
+      const inp = e.target.closest('[data-person-amt]');
+      if (!inp) return;
+      const idx = Number(inp.dataset.personAmt);
+      if (state.selectedPeople[idx]) {
+        state.selectedPeople[idx].customAmt = inp.value;
+        recalcShareAndFlags();
+      }
+    });
+
+    $('cAmount').addEventListener('input', () => {
+      const raw = $('cAmount').value.trim();
+      const ev = evalSimpleMath(raw);
+      const badge = $('cAmtMathPreview');
+      if (badge) {
+        if (hasMathOp(raw) && !isNaN(ev)) {
+          badge.style.display = 'inline-flex';
+          badge.textContent = `= ₹${fmtCleanNum(ev)}`;
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+    });
+
+    const addPersonFromInput = () => {
       const n = $('fAddPersonInp').value.trim();
       if (!n || n.toLowerCase() === 'self') return;
-      if (!state.selectedPeople.some(p => p.toLowerCase() === n.toLowerCase())) state.selectedPeople.push(n);
+      if (!state.selectedPeople.some(p => p.name.toLowerCase() === n.toLowerCase())) {
+        state.selectedPeople.push({ name: n, customAmt: '' });
+      }
       $('fAddPersonInp').value = '';
+      closeAllAcMenus();
       renderFormDynamicChips();
       recalcShareAndFlags();
+    };
+    $('btnAddPerson').addEventListener('click', addPersonFromInput);
+    $('fAddPersonInp').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !$('ac-fAddPersonInp').querySelector('.ac-opt.hi')) {
+        e.preventDefault();
+        addPersonFromInput();
+      }
     });
 
     $('btnResetExp').addEventListener('click', resetExpenseForm);
@@ -2519,7 +3055,7 @@ table.tbl tr:hover td { background: #fafbff; }
     $('credForm').addEventListener('submit', async e => {
       e.preventDefault();
       const source = $('cSource').value.trim();
-      const amt = parseNum($('cAmount').value);
+      const amt = evalAmount($('cAmount').value);
       if (!source || !(amt > 0)) return toast('Enter Source & Amount');
       const iso = $('cDate').value || todayISO();
       const item = {
@@ -2538,6 +3074,7 @@ table.tbl tr:hover td { background: #fafbff; }
       await idbPut('credits', item);
       state.credits.push(item);
       $('credForm').reset();
+      if ($('cAmtMathPreview')) $('cAmtMathPreview').style.display = 'none';
       $('cDate').value = todayISO();
       refreshEverything();
       toast(`Saved credit ${fmtINR(amt)}`);
@@ -2551,8 +3088,8 @@ table.tbl tr:hover td { background: #fafbff; }
       const id = $('eId').value;
       const idx = state.expenses.findIndex(x => x.id === id);
       if (idx < 0) return;
-      const amt = parseNum($('eAmount').value);
-      const share = parseNum($('eShare').value);
+      const amt = evalAmount($('eAmount').value);
+      const share = evalAmount($('eShare').value);
       const iso = $('eDate').value || state.expenses[idx].date;
       const bank = $('eBank').value.trim();
       const updated = {
@@ -2712,6 +3249,7 @@ table.tbl tr:hover td { background: #fafbff; }
     $('autoMonthBadge').textContent = isoToMonthStr($('fDate').value);
 
     bindEvents();
+    initAutocompletes();
     refreshEverything();
 
     // Respect URL query ?tab=history|analytics|data from cards.html
